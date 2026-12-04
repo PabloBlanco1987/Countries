@@ -1,0 +1,65 @@
+{
+  "configurations" : [
+    {
+      "id" : "2F0C9A5E-6B1D-4E7A-9C3F-5A8D1E4B7C60",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : {
+      "targets" : [
+        {
+          "containerPath" : "container:Countries.xcodeproj",
+          "identifier" : "6E78863130C2BC63006B540F",
+          "name" : "Countries"
+        },
+        {
+          "containerPath" : "container:Packages\/CountriesKit",
+          "identifier" : "CountriesKit",
+          "name" : "CountriesKit"
+        }
+      ]
+    }
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/CountriesKit",
+        "identifier" : "CountriesDomainTests",
+        "name" : "CountriesDomainTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/CountriesKit",
+        "identifier" : "CountriesDataTests",
+        "name" : "CountriesDataTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/CountriesKit",
+        "identifier" : "CountriesPresentationTests",
+        "name" : "CountriesPresentationTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Countries.xcodeproj",
+        "identifier" : "6E78864030C2BC64006B540F",
+        "name" : "CountriesTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Countries.xcodeproj",
+        "identifier" : "6E78864A30C2BC64006B540F",
+        "name" : "CountriesUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
