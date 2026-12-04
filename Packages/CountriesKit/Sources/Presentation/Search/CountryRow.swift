@@ -16,9 +16,6 @@ struct CountryRow: View {
             // place, its name would start where the flags of the other rows
             // are, and the names of a list would not line up.
             Text(country.flagEmoji ?? "🏳️")
-                // VoiceOver reads an emoji flag as the name of its country,
-                // which the row says already.
-                .accessibilityHidden(true)
         }
     }
 }
