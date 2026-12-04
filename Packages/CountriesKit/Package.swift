@@ -11,6 +11,8 @@ import PackageDescription
 // composition root, knows all three.
 let package = Package(
     name: "CountriesKit",
+    // The language the texts of the app are written in.
+    defaultLocalization: "en",
     platforms: [.iOS(.v17)],
     products: [
         .library(
@@ -31,7 +33,11 @@ let package = Package(
         .target(
             name: "CountriesPresentation",
             dependencies: ["CountriesDomain"],
-            path: "Sources/Presentation"
+            path: "Sources/Presentation",
+            // The String Catalog with the texts of the screens. Having a
+            // resource is also what gives the module a bundle of its own,
+            // `Bundle.module`, for its views to look their texts up in.
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "CountriesDomainTests",

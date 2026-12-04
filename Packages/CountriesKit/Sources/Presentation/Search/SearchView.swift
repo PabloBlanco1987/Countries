@@ -1,0 +1,62 @@
+import CountriesDomain
+import SwiftUI
+
+/// The search screen: a search field and, below it, what the search for its
+/// text has to show.
+///
+/// The view decides nothing. It binds the field to the view model, which
+/// reacts to the text by itself, and draws the state it finds there.
+///
+/// It creates neither its view model nor the navigation stack it lives in:
+/// whoever puts the screen on display owns both. SwiftUI creates a view again
+/// and again, and a search in progress should not depend on that.
+///
+/// The texts are looked up in the String Catalog of this module, hence
+/// `bundle: .module`. Without it, SwiftUI would look for them in the app.
+public struct SearchView: View {
+    @Bindable private var viewModel: SearchViewModel
+
+    public init(viewModel: SearchViewModel) {
+        self.viewModel = viewModel
+    }
+
+    public var body: some View {
+        content
+            .navigationTitle(Text("Countries", bundle: .module))
+            .searchable(text: $viewModel.searchText)
+            // The names of countries are proper nouns, and the user may type
+            // them in any language. The keyboard would "correct" them into
+            // other words, and the app would search for those instead.
+            .autocorrectionDisabled()
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch viewModel.state {
+        case .idle:
+            ContentUnavailableView {
+                Label {
+                    Text("Search for a Country", bundle: .module)
+                } icon: {
+                    Image(systemName: "globe")
+                }
+            } description: {
+                Text("Type at least \(SearchQuery.minimumLength) characters of its name.", bundle: .module)
+            }
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case let .loaded(countries):
+            List(countries) { country in
+                CountryRow(country: country)
+            }
+            .listStyle(.plain)
+        case .empty:
+            // The view of the system for a search without results. It names
+            // the text that found nothing by itself.
+            ContentUnavailableView.search
+        case let .failed(error):
+            SearchFailureView(error: error, retry: viewModel.canRetry ? viewModel.retry : nil)
+        }
+    }
+}

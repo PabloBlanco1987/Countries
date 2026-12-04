@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "API Key Not Accepted" : {
+
+    },
+    "Check your internet connection and try again." : {
+
+    },
+    "Countries" : {
+
+    },
+    "No Connection" : {
+
+    },
+    "Search for a Country" : {
+
+    },
+    "Service Unavailable" : {
+
+    },
+    "The service is not answering as expected. Try again in a moment." : {
+
+    },
+    "The service is receiving more searches than it accepts. Wait a few seconds and try again." : {
+
+    },
+    "The service rejected the API key of the app. Searching again will not help: the key has to be replaced." : {
+
+    },
+    "Too Many Searches" : {
+
+    },
+    "Try Again" : {
+
+    },
+    "Type at least %lld characters of its name." : {
+
+    }
+  },
+  "version" : "1.0"
+}
