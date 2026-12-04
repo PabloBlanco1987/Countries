@@ -41,7 +41,11 @@ let package = Package(
         .testTarget(
             name: "CountriesDataTests",
             dependencies: ["CountriesData"],
-            path: "Tests/DataTests"
+            path: "Tests/DataTests",
+            // Answers recorded from the API. They are copied as they are, and
+            // not processed, because a recording is only worth what it has of
+            // literal.
+            resources: [.copy("Fixtures")]
         ),
         .testTarget(
             name: "CountriesPresentationTests",
