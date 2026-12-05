@@ -51,10 +51,7 @@ enum CompositionRoot {
         // configuration does not compile until the app has a screen for it.
         switch configuration {
         case let .success(configuration):
-            // The data layer: one network client, and on top of it a
-            // repository for each thing the app asks for, with a cache of its
-            // own.
-            return RootScreen.search(makeSearchViewModel(apiKey: configuration.apiKey))
+            return .search(makeSearchViewModel(apiKey: configuration.apiKey))
         case .failure(.missingAPIKey):
             return .missingAPIKey
         }
@@ -67,15 +64,14 @@ enum CompositionRoot {
         return DefaultNetworkClient(sessionManager: sessionManager)
     }
 
-    /// The domain and the presentation of the search, on top of whichever
-    /// repositories find the countries and the images of their flags.
+    /// The search of the app, on top of its data layer: one network client,
+    /// and on top of it a repository for each thing the app asks for, with a
+    /// cache of its own.
     private static func makeSearchViewModel(apiKey: APIKey) -> SearchViewModel {
         let networkClient = makeNetworkClient(apiKey: apiKey)
-        let countryRepository = DefaultCountryRepository(networkClient: networkClient)
-        let flagImageRepository = DefaultFlagImageRepository(networkClient: networkClient)
-        return SearchViewModel(
-            searchCountries: SearchCountriesUseCase(repository: countryRepository),
-            flagImageRepository: flagImageRepository
+        return makeSearchViewModel(
+            countryRepository: DefaultCountryRepository(networkClient: networkClient),
+            flagImageRepository: DefaultFlagImageRepository(networkClient: networkClient)
         )
     }
 
