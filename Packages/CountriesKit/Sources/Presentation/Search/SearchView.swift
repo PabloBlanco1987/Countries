@@ -11,6 +11,11 @@ import SwiftUI
 /// whoever puts the screen on display owns both. SwiftUI creates a view again
 /// and again, and a search in progress should not depend on that.
 ///
+/// Selecting a country opens its detail. A row is a link that carries the
+/// country, and what a country leads to is declared here too, next to the
+/// link: one is of no use without the other. The detail gets the country the
+/// list already has, so opening it asks for nothing.
+///
 /// The texts are looked up in the String Catalog of this module, hence
 /// `bundle: .module`. Without it, SwiftUI would look for them in the app.
 public struct SearchView: View {
@@ -28,6 +33,9 @@ public struct SearchView: View {
             // them in any language. The keyboard would "correct" them into
             // other words, and the app would search for those instead.
             .autocorrectionDisabled()
+            .navigationDestination(for: Country.self) { country in
+                CountryDetailView(viewModel: CountryDetailViewModel(country: country))
+            }
     }
 
     @ViewBuilder
@@ -48,7 +56,9 @@ public struct SearchView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case let .loaded(countries):
             List(countries) { country in
-                CountryRow(country: country)
+                NavigationLink(value: country) {
+                    CountryRow(country: country)
+                }
             }
             .listStyle(.plain)
         case .empty:

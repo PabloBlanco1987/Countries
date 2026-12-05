@@ -4,19 +4,43 @@
     "API Key Not Accepted" : {
 
     },
+    "Capital" : {
+
+    },
+    "Capitals" : {
+
+    },
     "Check your internet connection and try again." : {
 
     },
     "Countries" : {
 
     },
+    "Language" : {
+
+    },
+    "Languages" : {
+
+    },
     "No Connection" : {
+
+    },
+    "No more details are available for this country." : {
+
+    },
+    "Population" : {
+
+    },
+    "Region" : {
 
     },
     "Search for a Country" : {
 
     },
     "Service Unavailable" : {
+
+    },
+    "Subregion" : {
 
     },
     "The service is not answering as expected. Try again in a moment." : {
