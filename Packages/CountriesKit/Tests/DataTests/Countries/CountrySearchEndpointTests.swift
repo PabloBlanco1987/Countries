@@ -20,7 +20,7 @@ struct CountrySearchEndpointTests {
         #expect(
             request.url?.absoluteString
                 == "\(server.baseURL.absoluteString)/name?q=united&limit=100&response_fields="
-                + "uuid,names.common,names.official,flag.emoji,capitals.name,region,subregion,population,languages.name"
+                + "uuid,names.common,names.official,flag.emoji,flag.url_png,capitals.name,region,subregion,population,languages.name"
         )
     }
 

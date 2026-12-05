@@ -18,11 +18,16 @@ struct SearchViewModelTests {
 
     private let clock = ManualClock()
     private let repository = SuspendingCountryRepository()
+
+    /// It has no image to give: asked for one, it says that it is not
+    /// available. Only the test that opens a country asks.
+    private let flagImageRepository = StubFlagImageRepository(answering: .failure(FlagImageError.unavailable))
     private let viewModel: SearchViewModel
 
     init() {
         viewModel = SearchViewModel(
             searchCountries: SearchCountriesUseCase(repository: repository),
+            flagImageRepository: flagImageRepository,
             clock: clock
         )
     }
@@ -331,6 +336,26 @@ struct SearchViewModelTests {
         #expect(viewModel.searchTask == searchOnScreen)
     }
 
+    // MARK: - Opening a country
+
+    @Test("Opens the detail of a country with that country, and with the source of flag images of the search")
+    func opensTheDetailOfACountry() async throws {
+        let flagImageURL = try #require(URL(string: "https://flags.restcountries.com/v5/w640/es.png"))
+        let spain = Country(id: "spain", name: "Spain", flagEmoji: "🇪🇸", flagImageURL: flagImageURL)
+
+        let detail = viewModel.detailViewModel(for: spain)
+        let requestedURLsBeforeTheScreenAppears = await flagImageRepository.requestedURLs
+        await detail.loadFlagImage()
+
+        #expect(detail.name == "Spain")
+        #expect(requestedURLsBeforeTheScreenAppears.isEmpty)
+        // That the repository of the test was asked, and for this flag, is
+        // what tells that the detail got it from the search.
+        let requestedURLs = await flagImageRepository.requestedURLs
+        #expect(requestedURLs == [flagImageURL])
+        #expect(detail.flag == .emoji("🇪🇸"))
+    }
+
     // MARK: - Where the work runs
 
     /// That the state only changes on the main actor needs no test: the view
@@ -350,6 +375,7 @@ struct SearchViewModelTests {
         let (searchedOnTheMainThread, searches) = AsyncStream.makeStream(of: Bool.self)
         let viewModel = SearchViewModel(
             searchCountries: SearchCountriesUseCase(repository: Probe(searches: searches)),
+            flagImageRepository: flagImageRepository,
             clock: clock
         )
 
@@ -377,6 +403,7 @@ struct SearchViewModelTests {
         do {
             let viewModel = SearchViewModel(
                 searchCountries: SearchCountriesUseCase(repository: repository),
+                flagImageRepository: flagImageRepository,
                 clock: clock
             )
             viewModelThatWentAway = viewModel

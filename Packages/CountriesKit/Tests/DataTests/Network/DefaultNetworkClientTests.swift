@@ -98,6 +98,39 @@ struct DefaultNetworkClientTests {
             try await server.makeClient().send(.sample)
         }
     }
+
+    // MARK: - Files
+
+    @Test("Returns the contents of a downloaded file as they arrived, without reading them", arguments: [200, 299])
+    func returnsTheContentsOfAFile(status: Int) async throws {
+        let server = try StubServer(answering: .http(status: status, body: "neither JSON nor meant to be"))
+
+        let file = try await server.makeClient().data(from: server.sampleFileURL)
+
+        #expect(file == Data("neither JSON nor meant to be".utf8))
+    }
+
+    @Test(
+        "Translates the status code of a failed download the way it does for an endpoint",
+        arguments: [
+            (400, NetworkError.unexpectedStatus(statusCode: 400, errors: [])),
+            (401, .unauthorized(statusCode: 401, errors: [])),
+            // What the server of the flags answers for a flag it does not have.
+            (403, .unauthorized(statusCode: 403, errors: [])),
+            (404, .unexpectedStatus(statusCode: 404, errors: [])),
+            (429, .tooManyRequests),
+            (500, .unexpectedStatus(statusCode: 500, errors: [])),
+            (304, .unexpectedStatus(statusCode: 304, errors: [])),
+        ]
+    )
+    func translatesTheStatusCodeOfADownload(status: Int, error: NetworkError) async throws {
+        // The body is the file the test asked for, were the status a success.
+        let server = try StubServer(answering: .http(status: status, body: "the contents of a file"))
+
+        await #expect(throws: error) {
+            try await server.makeClient().data(from: server.sampleFileURL)
+        }
+    }
 }
 
 // MARK: - Failed responses

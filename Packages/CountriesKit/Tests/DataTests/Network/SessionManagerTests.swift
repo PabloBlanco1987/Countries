@@ -100,6 +100,75 @@ struct SessionManagerTests {
         #expect(!url.absoluteString.contains(StubServer.apiKey))
     }
 
+    // MARK: - A file outside the API
+
+    @Test("Requests a file at its own address, whichever server it is on, and asks the API for nothing")
+    func requestsAFileAtItsOwnAddress() async throws {
+        let api = try StubServer(answering: .sample)
+        let flags = try StubServer(answering: .http(status: 200, body: "the flag of Spain"))
+        let address = flags.baseURL.appending(path: "w640/es.png")
+
+        _ = try await api.makeClient().data(from: address)
+
+        let request = try flags.receivedRequest()
+        #expect(request.url == address)
+        #expect(request.httpMethod == "GET")
+        #expect(api.requests.isEmpty)
+    }
+
+    @Test("Does not show the key of the app to the server of a file: the key is for the API alone")
+    func keepsTheKeyFromTheServerOfAFile() async throws {
+        let api = try StubServer(answering: .sample)
+        let flags = try StubServer(answering: .http(status: 200, body: "the flag of Spain"))
+
+        _ = try await api.makeClient().data(from: flags.baseURL.appending(path: "w640/es.png"))
+
+        let request = try flags.receivedRequest()
+        let url = try #require(request.url)
+        let headers = request.allHTTPHeaderFields ?? [:]
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(!headers.values.contains { $0.contains(StubServer.apiKey) })
+        #expect(!url.absoluteString.contains(StubServer.apiKey))
+    }
+
+    @Test("Reports a download that gets no answer the way it reports any other request")
+    func reportsADownloadWithoutAnswer() async throws {
+        let server = try StubServer(answering: .failure(.notConnectedToInternet))
+
+        await #expect(throws: NetworkError.transport(.notConnectedToInternet)) {
+            try await server.makeClient().data(from: server.sampleFileURL)
+        }
+    }
+
+    @Test(
+        "Cancelling the task cancels the download in flight and throws CancellationError",
+        .timeLimit(.minutes(1))
+    )
+    func cancelsTheDownloadInFlight() async throws {
+        // As in the test of a request to the API below: the download can only
+        // stop because it is cancelled.
+        let server = try StubServer(answering: .silence)
+        let configuration = SessionManager.defaultConfiguration
+        configuration.timeoutIntervalForRequest = .infinity
+        configuration.timeoutIntervalForResource = .infinity
+        let client = try server.makeClient(configuration: configuration)
+        let address = server.sampleFileURL
+        var events = server.events.makeAsyncIterator()
+        let download = Task {
+            try await client.data(from: address)
+        }
+
+        let eventBeforeCancelling = await events.next()
+        download.cancel()
+        let eventAfterCancelling = await events.next()
+
+        #expect(eventBeforeCancelling == .requestStarted)
+        try #require(eventAfterCancelling == .requestStopped)
+        await #expect(throws: CancellationError.self) {
+            try await download.value
+        }
+    }
+
     // MARK: - Failures of the transport
 
     @Test(

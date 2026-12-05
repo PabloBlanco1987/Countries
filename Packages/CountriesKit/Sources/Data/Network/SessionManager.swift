@@ -11,7 +11,8 @@ import Foundation
 /// A session manager only transports. It turns an ``Endpoint`` into a signed
 /// request, sends it and hands back whatever the server answered, whichever
 /// the status code. Giving that answer a meaning is the job of
-/// ``NetworkClient``.
+/// ``NetworkClient``. A request for a file outside the API travels the same
+/// way, except that it is not signed.
 public final class SessionManager: Sendable {
     private let baseURL: URL
     private let apiKey: APIKey
@@ -43,9 +44,9 @@ extension SessionManager {
         // Ephemeral: the session writes nothing about its requests to disk.
         let configuration = URLSessionConfiguration.ephemeral
 
-        // The only cache of the app is the one of the repository, which decides
-        // when an entry expires. An HTTP cache underneath would answer requests
-        // the repository believes it is sending to the network.
+        // The only caches of the app are the ones of its repositories, which
+        // decide when an entry expires. An HTTP cache underneath would answer
+        // requests a repository believes it is sending to the network.
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
 
@@ -71,19 +72,38 @@ extension SessionManager {
     ///   `CancellationError` when the calling task is cancelled, which also
     ///   cancels the request in flight.
     func data<Response>(for endpoint: Endpoint<Response>) async throws -> (Data, HTTPURLResponse) {
+        guard let url = url(for: endpoint) else {
+            throw NetworkError.transport(.badURL)
+        }
+        return try await send(signedRequest(for: url))
+    }
+
+    /// Requests `url` as it is and returns the answer of the server,
+    /// successful or not: its body and its HTTP response.
+    ///
+    /// This is how the app downloads a file that an answer of the API points
+    /// to, such as the image of a flag, which lives on a server of its own.
+    /// The request travels through the same session as every other, but it
+    /// does not carry the key of the app: the key identifies the app to the
+    /// API, and nobody else gets to see it.
+    ///
+    /// - Throws: The same errors as ``data(for:)``.
+    func data(from url: URL) async throws -> (Data, HTTPURLResponse) {
+        try await send(URLRequest(url: url))
+    }
+
+    /// Sends `request` through the session and returns whatever the server
+    /// answered.
+    private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         // `URLSession` does not refuse a task that is already cancelled: it
         // starts loading the request and cancels it right away. Checking first
         // guarantees that nothing is sent for work nobody is waiting for.
         try Task.checkCancellation()
 
-        guard let url = url(for: endpoint) else {
-            throw NetworkError.transport(.badURL)
-        }
-
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: signedRequest(for: url))
+            (data, response) = try await session.data(for: request)
         } catch let error as URLError where error.code == .cancelled {
             // `URLSession` reports a cancelled task with an error of its own.
             // Translating it lets the layers above recognize a cancellation the

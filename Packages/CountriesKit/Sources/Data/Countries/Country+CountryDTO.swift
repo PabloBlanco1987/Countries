@@ -1,4 +1,5 @@
 import CountriesDomain
+import Foundation
 
 extension CountryListDTO {
     /// The countries of the list as the domain models them, in the order of the
@@ -24,6 +25,7 @@ extension Country {
             name: name,
             officialName: dto.names?.official?.nonEmpty,
             flagEmoji: dto.flag?.emoji?.nonEmpty,
+            flagImageURL: dto.flag?.urlPNG.flatMap { URL(string: $0) },
             capitals: (dto.capitals ?? []).compactMap { $0.name?.nonEmpty },
             region: dto.region?.nonEmpty,
             subregion: dto.subregion?.nonEmpty,

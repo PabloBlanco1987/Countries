@@ -6,7 +6,7 @@ import CountriesPresentation
 enum RootScreen {
     /// The search screen, with its view model. The app keeps the view model
     /// for as long as it runs, and with it the one network session and the
-    /// one cache behind it.
+    /// caches behind it.
     case search(SearchViewModel)
 
     /// How to give the app an API key, because it was built without one.
@@ -39,10 +39,11 @@ enum CompositionRoot {
         launchArguments: [String]
     ) -> RootScreen {
         #if DEBUG
-        // The UI tests ask for countries that are always the same, and that
-        // need neither the network nor an API key.
+        // The UI tests ask for countries and flags that are always the same,
+        // and that need neither the network nor an API key.
         if launchArguments.contains(UITestCountryRepository.launchArgument) {
-            return .search(makeSearchViewModel(repository: UITestCountryRepository()))
+            let repository = UITestCountryRepository()
+            return .search(makeSearchViewModel(countryRepository: repository, flagImageRepository: repository))
         }
         #endif
 
@@ -50,24 +51,43 @@ enum CompositionRoot {
         // configuration does not compile until the app has a screen for it.
         switch configuration {
         case let .success(configuration):
-            return .search(makeSearchViewModel(repository: makeCountryRepository(apiKey: configuration.apiKey)))
+            // The data layer: one network client, and on top of it a
+            // repository for each thing the app asks for, with a cache of its
+            // own.
+            return RootScreen.search(makeSearchViewModel(apiKey: configuration.apiKey))
         case .failure(.missingAPIKey):
             return .missingAPIKey
         }
     }
 
-    /// The data layer: the session, the network client on top of it and the
-    /// repository on top of both, which owns the cache. There is one of each
-    /// for the whole app.
-    private static func makeCountryRepository(apiKey: APIKey) -> any CountryRepository {
+    /// The network of the app: the session and the client on top of it. There
+    /// is one of each for the whole app, and every repository shares them.
+    private static func makeNetworkClient(apiKey: APIKey) -> any NetworkClient {
         let sessionManager = SessionManager(baseURL: .restCountriesAPI, apiKey: apiKey)
-        let networkClient = DefaultNetworkClient(sessionManager: sessionManager)
-        return DefaultCountryRepository(networkClient: networkClient)
+        return DefaultNetworkClient(sessionManager: sessionManager)
     }
 
     /// The domain and the presentation of the search, on top of whichever
-    /// repository finds the countries.
-    private static func makeSearchViewModel(repository: any CountryRepository) -> SearchViewModel {
-        SearchViewModel(searchCountries: SearchCountriesUseCase(repository: repository))
+    /// repositories find the countries and the images of their flags.
+    private static func makeSearchViewModel(apiKey: APIKey) -> SearchViewModel {
+        let networkClient = makeNetworkClient(apiKey: apiKey)
+        let countryRepository = DefaultCountryRepository(networkClient: networkClient)
+        let flagImageRepository = DefaultFlagImageRepository(networkClient: networkClient)
+        return SearchViewModel(
+            searchCountries: SearchCountriesUseCase(repository: countryRepository),
+            flagImageRepository: flagImageRepository
+        )
+    }
+
+    /// The domain and the presentation of the search, on top of whichever
+    /// repositories find the countries and the images of their flags.
+    private static func makeSearchViewModel(
+        countryRepository: any CountryRepository,
+        flagImageRepository: any FlagImageRepository
+    ) -> SearchViewModel {
+        SearchViewModel(
+            searchCountries: SearchCountriesUseCase(repository: countryRepository),
+            flagImageRepository: flagImageRepository
+        )
     }
 }

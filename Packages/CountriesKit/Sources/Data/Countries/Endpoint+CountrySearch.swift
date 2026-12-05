@@ -24,6 +24,7 @@ extension Endpoint where Response == CountryListDTO {
             "names.common",
             "names.official",
             "flag.emoji",
+            "flag.url_png",
             "capitals.name",
             "region",
             "subregion",

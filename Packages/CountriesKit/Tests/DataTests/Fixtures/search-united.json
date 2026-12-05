@@ -12,7 +12,8 @@
           }
         ],
         "flag": {
-          "emoji": "🇲🇽"
+          "emoji": "🇲🇽",
+          "url_png": "https://flags.restcountries.com/v5/w640/mx.png"
         },
         "region": "Americas",
         "subregion": "North America",
@@ -44,7 +45,8 @@
           }
         ],
         "flag": {
-          "emoji": "🇹🇿"
+          "emoji": "🇹🇿",
+          "url_png": "https://flags.restcountries.com/v5/w640/tz.png"
         },
         "region": "Africa",
         "subregion": "Eastern Africa",
@@ -87,7 +89,8 @@
           }
         ],
         "flag": {
-          "emoji": "🇦🇪"
+          "emoji": "🇦🇪",
+          "url_png": "https://flags.restcountries.com/v5/w640/ae.png"
         },
         "region": "Asia",
         "subregion": "Western Asia",
@@ -123,7 +126,8 @@
           }
         ],
         "flag": {
-          "emoji": "🇬🇧"
+          "emoji": "🇬🇧",
+          "url_png": "https://flags.restcountries.com/v5/w640/gb.png"
         },
         "region": "Europe",
         "subregion": "Northern Europe",
@@ -167,7 +171,8 @@
           }
         ],
         "flag": {
-          "emoji": "🇺🇸"
+          "emoji": "🇺🇸",
+          "url_png": "https://flags.restcountries.com/v5/w640/us.png"
         },
         "region": "Americas",
         "subregion": "North America",
@@ -207,7 +212,8 @@
         },
         "capitals": [],
         "flag": {
-          "emoji": "🇺🇲"
+          "emoji": "🇺🇲",
+          "url_png": "https://flags.restcountries.com/v5/w640/um.png"
         },
         "region": "Americas",
         "subregion": "North America",
@@ -251,7 +257,8 @@
           }
         ],
         "flag": {
-          "emoji": "🇻🇮"
+          "emoji": "🇻🇮",
+          "url_png": "https://flags.restcountries.com/v5/w640/vi.png"
         },
         "region": "Americas",
         "subregion": "Caribbean",
@@ -291,8 +298,8 @@
       "limit": 100,
       "offset": 0,
       "more": false,
-      "request_id": "1f7bebd0-b4cf-4281-979a-95108d5cc374",
-      "duration": 28
+      "request_id": "2de354ed-a471-4e2f-8fc0-37de428aad3b",
+      "duration": 60
     }
   }
 }

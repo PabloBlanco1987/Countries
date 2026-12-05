@@ -21,6 +21,20 @@ struct CountryDTO: Decodable, Sendable {
 
     struct Flag: Decodable, Sendable {
         let emoji: String?
+
+        /// The address of the flag as a PNG image.
+        ///
+        /// It is read as a text and not as a `URL`. The API writes a text it
+        /// has no value for as an empty one, which is not a URL: decoding it
+        /// would fail, and the country would be lost with it.
+        let urlPNG: String?
+
+        /// `url_png` is the only name the API does not spell the way Swift
+        /// spells its own.
+        enum CodingKeys: String, CodingKey {
+            case emoji
+            case urlPNG = "url_png"
+        }
     }
 
     struct Capital: Decodable, Sendable {

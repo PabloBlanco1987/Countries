@@ -68,12 +68,19 @@ public final class SearchViewModel {
     @ObservationIgnored private(set) var searchTask: Task<Void, Never>?
 
     private let searchCountries: SearchCountriesUseCase
+    private let flagImageRepository: any FlagImageRepository
     private let clock: any Clock<Duration>
 
     /// Creates the view model of the app, which measures the wait for the user
     /// to stop typing with the clock of the system.
-    public convenience init(searchCountries: SearchCountriesUseCase) {
-        self.init(searchCountries: searchCountries, clock: ContinuousClock())
+    ///
+    /// - Parameters:
+    ///   - searchCountries: The search.
+    ///   - flagImageRepository: Where the detail of a country gets the image
+    ///     of its flag from. The search does not use it: it passes it on to
+    ///     each detail it opens.
+    public convenience init(searchCountries: SearchCountriesUseCase, flagImageRepository: any FlagImageRepository) {
+        self.init(searchCountries: searchCountries, flagImageRepository: flagImageRepository, clock: ContinuousClock())
     }
 
     /// Creates a view model that waits on `clock`. Tests use it to pass a
@@ -82,8 +89,13 @@ public final class SearchViewModel {
     /// The cache of the data layer takes a closure that tells the time,
     /// because it only ever asks what time it is. The view model has to sleep,
     /// and sleeping is what the `Clock` protocol is for.
-    init(searchCountries: SearchCountriesUseCase, clock: any Clock<Duration>) {
+    init(
+        searchCountries: SearchCountriesUseCase,
+        flagImageRepository: any FlagImageRepository,
+        clock: any Clock<Duration>
+    ) {
         self.searchCountries = searchCountries
+        self.flagImageRepository = flagImageRepository
         self.clock = clock
     }
 
@@ -123,6 +135,20 @@ extension SearchViewModel {
         guard canRetry, let query = SearchQuery(searchText) else { return }
 
         startSearch(for: query, debounced: false)
+    }
+}
+
+// MARK: - Opening a country
+
+extension SearchViewModel {
+    /// The view model of the detail of `country`, one of the results.
+    ///
+    /// A detail is opened from the search, so the view model of the search is
+    /// the one that knows what a detail needs: the country, which the list
+    /// already has, and where the image of its flag comes from. Creating it
+    /// asks for nothing.
+    func detailViewModel(for country: Country) -> CountryDetailViewModel {
+        CountryDetailViewModel(country: country, flagImageRepository: flagImageRepository)
     }
 }
 

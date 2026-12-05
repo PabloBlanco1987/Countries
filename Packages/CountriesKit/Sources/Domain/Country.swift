@@ -1,3 +1,5 @@
+import Foundation
+
 /// A country, as the search results and the detail screen need it.
 ///
 /// Only ``id`` and ``name`` are guaranteed. The source of the data promises no
@@ -22,6 +24,11 @@ public struct Country: Identifiable, Hashable, Sendable {
     /// The flag as an emoji, such as "🇪🇸".
     public let flagEmoji: String?
 
+    /// Where the image of the flag can be downloaded from. The image itself
+    /// is not part of a country: whoever shows it asks a
+    /// ``FlagImageRepository`` for it.
+    public let flagImageURL: URL?
+
     /// The capital cities. Most countries have one, some have several and a few have none.
     public let capitals: [String]
 
@@ -42,6 +49,7 @@ public struct Country: Identifiable, Hashable, Sendable {
         name: String,
         officialName: String? = nil,
         flagEmoji: String? = nil,
+        flagImageURL: URL? = nil,
         capitals: [String] = [],
         region: String? = nil,
         subregion: String? = nil,
@@ -52,6 +60,7 @@ public struct Country: Identifiable, Hashable, Sendable {
         self.name = name
         self.officialName = officialName
         self.flagEmoji = flagEmoji
+        self.flagImageURL = flagImageURL
         self.capitals = capitals
         self.region = region
         self.subregion = subregion

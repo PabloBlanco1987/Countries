@@ -1,7 +1,7 @@
 /// A cache in memory whose entries are valid for a fixed time after they are
 /// stored, and count as absent from then on.
 ///
-/// It is an actor because a cache is shared, mutable state: searches read and
+/// It is an actor because a cache is shared, mutable state: requests read and
 /// write it from whichever task they run in, and the compiler checks that they
 /// take turns.
 ///

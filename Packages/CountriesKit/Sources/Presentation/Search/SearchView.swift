@@ -14,7 +14,7 @@ import SwiftUI
 /// Selecting a country opens its detail. A row is a link that carries the
 /// country, and what a country leads to is declared here too, next to the
 /// link: one is of no use without the other. The detail gets the country the
-/// list already has, so opening it asks for nothing.
+/// list already has, so opening it asks for nothing but the image of its flag.
 ///
 /// The texts are looked up in the String Catalog of this module, hence
 /// `bundle: .module`. Without it, SwiftUI would look for them in the app.
@@ -34,7 +34,7 @@ public struct SearchView: View {
             // other words, and the app would search for those instead.
             .autocorrectionDisabled()
             .navigationDestination(for: Country.self) { country in
-                CountryDetailView(viewModel: CountryDetailViewModel(country: country))
+                CountryDetailView(viewModel: viewModel.detailViewModel(for: country))
             }
     }
 
