@@ -62,12 +62,9 @@ struct SearchFailureView: View {
 
         if let retry {
             // The button sits at the bottom of the screen, and not below the
-            // description as one of the actions of the view above. On iOS
-            // 27.2, once the search field is cleared with its button and the
-            // keyboard dismissed, touches no longer arrive at a band in the
-            // middle of the screen, where the field was while the keyboard was
-            // up, and a button there stops answering. Measured on the
-            // simulator of Xcode 27.2; iOS 18.6 and 26.5 do not do it.
+            // description as one of the actions of the view above: it stays
+            // in the same place whatever the message says, within reach of
+            // the thumb.
             message.safeAreaInset(edge: .bottom) {
                 Button(action: retry) {
                     Text("Try Again", bundle: .module)
