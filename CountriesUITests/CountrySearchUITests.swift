@@ -26,8 +26,10 @@ final class CountrySearchUITests: XCTestCase {
         searchField.tap()
         searchField.typeText("united")
 
-        let unitedKingdom = app.buttons["United Kingdom"]
-        let unitedStates = app.buttons["United States"]
+        // A row is a button whose label joins every text in it: the flag, the
+        // name and where the country is. The test finds it by the name alone.
+        let unitedKingdom = result(named: "United Kingdom", in: app)
+        let unitedStates = result(named: "United States", in: app)
         XCTAssertTrue(unitedKingdom.waitForExistence(timeout: 10), "The search shows no results")
         XCTAssertTrue(unitedStates.exists, "The search does not show every result")
 
@@ -38,14 +40,16 @@ final class CountrySearchUITests: XCTestCase {
         let officialNameText = "United Kingdom of Great Britain and Northern Ireland"
         let officialName = app.staticTexts[officialNameText]
         XCTAssertTrue(officialName.waitForExistence(timeout: 10), "The detail is not on screen")
-        for text in ["Capital", "London", "Region", "Europe", "Subregion", "Northern Europe", "Population", "Language", "English"] {
+        for text in ["Capital", "London", "Europe", "Northern Europe", "Population", "Language", "English"] {
             XCTAssertTrue(app.staticTexts[text].exists, "The detail does not show \"\(text)\"")
         }
 
-        // The flag is an image, in the row of the names. The detail asks for
-        // it when it appears, so it may take a moment to be there.
-        let header = app.cells.containing(NSPredicate(format: "label == %@", officialNameText))
-        XCTAssertTrue(header.images.firstMatch.waitForExistence(timeout: 10), "The detail does not show the image of the flag")
+        // The flag is the one image of the detail, which scrolls: the symbols
+        // of the facts go with their titles, and are not images of their own.
+        // The detail asks for the flag when it appears, so it may take a
+        // moment to be there.
+        let flag = app.scrollViews.images.firstMatch
+        XCTAssertTrue(flag.waitForExistence(timeout: 10), "The detail does not show the image of the flag")
 
         // The way back, with the only button of the navigation bar. The text
         // of the search and its results are as they were.
@@ -55,5 +59,11 @@ final class CountrySearchUITests: XCTestCase {
         XCTAssertTrue(unitedKingdom.exists, "The results are gone after coming back")
         XCTAssertTrue(unitedStates.exists, "The results are gone after coming back")
         XCTAssertEqual(searchField.value as? String, "united")
+    }
+
+    /// The row of the results that shows the country called `name`.
+    @MainActor
+    private func result(named name: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.containing(NSPredicate(format: "label == %@", name)).firstMatch
     }
 }

@@ -5,7 +5,8 @@ import SwiftUI
 ///
 /// The view decides nothing. Which facts there are, how each one is written
 /// and what stands for the flag comes from the view model; the view lays them
-/// out and gives each title its words.
+/// out, gives each title its words and its symbol, and shows the region and
+/// the subregion as tags under the name.
 ///
 /// The facts are those of the country the list already had, so they are on
 /// screen from the first moment. Only the image of the flag has to be waited
@@ -23,26 +24,20 @@ struct CountryDetailView: View {
     }
 
     var body: some View {
-        List {
-            Section {
+        ScrollView {
+            VStack(spacing: 24) {
                 header
-            }
 
-            Section {
                 if viewModel.fields.isEmpty {
                     Text("No more details are available for this country.", bundle: .module)
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(viewModel.fields) { field in
-                        LabeledContent {
-                            Text(field.value)
-                        } label: {
-                            title(of: field)
-                        }
-                    }
+                    factGrid
                 }
             }
+            .padding()
         }
+        .background(Color(.systemGroupedBackground))
         // The name is in the header, where a long one has room to wrap. The
         // bar keeps no title, and no space for a large one.
         .navigationBarTitleDisplayMode(.inline)
@@ -54,22 +49,38 @@ struct CountryDetailView: View {
         }
     }
 
+    // MARK: - Header
+
     private var header: some View {
-        VStack(spacing: 8) {
-            flag
+        VStack(spacing: 16) {
+            if viewModel.flag != .missing {
+                flag
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 24)
+                    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+            }
 
-            Text(viewModel.name)
-                .font(.title2.bold())
+            VStack(spacing: 4) {
+                Text(viewModel.name)
+                    .font(.title.bold())
 
-            if let officialName = viewModel.officialName {
-                Text(officialName)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                if let officialName = viewModel.officialName {
+                    Text(officialName)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .multilineTextAlignment(.center)
+
+            if !tags.isEmpty {
+                // Side by side when they fit, one below the other when they
+                // do not, as the long names of some subregions need.
+                ViewThatFits {
+                    HStack(spacing: 8) { tagViews }
+                    VStack(spacing: 8) { tagViews }
+                }
             }
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .listRowBackground(Color.clear)
     }
 
     /// The height of the flag. It is that of the emoji, so the name below
@@ -100,6 +111,90 @@ struct CountryDetailView: View {
                 .frame(height: Self.flagHeight)
         case .missing:
             EmptyView()
+        }
+    }
+
+    // MARK: - Tags
+
+    /// The fields that say where the country is. The header shows them as
+    /// tags under the name, and the grid leaves them out.
+    private var tags: [CountryDetailViewModel.Field] {
+        viewModel.fields.filter { Self.isTag($0) }
+    }
+
+    private static func isTag(_ field: CountryDetailViewModel.Field) -> Bool {
+        field.title == .region || field.title == .subregion
+    }
+
+    private var tagViews: some View {
+        ForEach(tags) { tag in
+            Text(tag.value)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.tint)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(.tint.opacity(0.12), in: .capsule)
+        }
+    }
+
+    // MARK: - Facts
+
+    /// The rest of the fields, in the order of the view model.
+    private var facts: [CountryDetailViewModel.Field] {
+        viewModel.fields.filter { !Self.isTag($0) }
+    }
+
+    /// The facts in cards, two to a row. When there is an odd number of them,
+    /// the last one takes the whole row.
+    private var factGrid: some View {
+        let facts = facts
+
+        return Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+            ForEach(Array(stride(from: 0, to: facts.count, by: 2)), id: \.self) { index in
+                GridRow {
+                    if index + 1 < facts.count {
+                        card(for: facts[index])
+                        card(for: facts[index + 1])
+                    } else {
+                        card(for: facts[index])
+                            .gridCellColumns(2)
+                    }
+                }
+            }
+        }
+    }
+
+    private func card(for field: CountryDetailViewModel.Field) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label {
+                title(of: field)
+            } icon: {
+                Image(systemName: symbol(of: field))
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.tint)
+
+            Text(field.value)
+                .font(.body.weight(.semibold))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(12)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
+    }
+
+    /// The symbol that goes with the title of `field`.
+    private func symbol(of field: CountryDetailViewModel.Field) -> String {
+        switch field.title {
+        case .capital, .capitals:
+            "building.columns"
+        case .region:
+            "globe"
+        case .subregion:
+            "map"
+        case .population:
+            "person.3"
+        case .language, .languages:
+            "character.bubble"
         }
     }
 

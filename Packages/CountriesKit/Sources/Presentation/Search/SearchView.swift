@@ -27,8 +27,15 @@ public struct SearchView: View {
 
     public var body: some View {
         content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The background of a grouped list, behind every state, so the
+            // screen keeps its color when the results come and go.
+            .background(Color(.systemGroupedBackground))
             .navigationTitle(Text("Countries", bundle: .module))
-            .searchable(text: $viewModel.searchText)
+            // The field stays at the top, under the title, and is always on
+            // display. Without a placement, iOS 26 and later put it at the
+            // bottom of the screen.
+            .searchable(text: $viewModel.searchText, placement: .navigationBarDrawer(displayMode: .always))
             // The names of countries are proper nouns, and the user may type
             // them in any language. The keyboard would "correct" them into
             // other words, and the app would search for those instead.
@@ -53,14 +60,13 @@ public struct SearchView: View {
             }
         case .loading:
             ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
         case let .loaded(countries):
             List(countries) { country in
                 NavigationLink(value: country) {
                     CountryRow(country: country)
                 }
             }
-            .listStyle(.plain)
+            .listStyle(.insetGrouped)
         case .empty:
             // The view of the system for a search without results. It names
             // the text that found nothing by itself.

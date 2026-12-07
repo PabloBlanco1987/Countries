@@ -3,12 +3,16 @@
 import PackageDescription
 
 // The three layers of the app are separate modules, so the dependency rule of
-// Clean Architecture is enforced by the compiler rather than by convention:
+// Clean Architecture is declared in this manifest and checked by the build,
+// rather than kept by convention:
 //
 //     CountriesPresentation ──▶ CountriesDomain ◀── CountriesData
 //
 // `CountriesDomain` depends on nothing. Only the app target, acting as the
 // composition root, knows all three.
+//
+// A clean build fails on an import that breaks the rule. An incremental build
+// may only warn, because the module of the other layer is already built.
 let package = Package(
     name: "CountriesKit",
     // The language the texts of the app are written in.
