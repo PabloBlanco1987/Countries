@@ -53,12 +53,7 @@ struct CountryDetailView: View {
 
     private var header: some View {
         VStack(spacing: 16) {
-            if viewModel.flag != .missing {
-                flag
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 24)
-                    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
-            }
+            flag
 
             VStack(spacing: 4) {
                 Text(viewModel.name)
@@ -99,6 +94,7 @@ struct CountryDetailView: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()
+                .clipShape(.rect(cornerRadius: 6))
                 // A faint rim around the flag. Without it, a flag with a black
                 // or a white edge melts into the background of the screen. It
                 // is a shadow and not a border because a shadow follows the
