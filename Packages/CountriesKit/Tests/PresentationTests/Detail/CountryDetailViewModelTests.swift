@@ -36,10 +36,10 @@ struct CountryDetailViewModelTests {
 
         #expect(viewModel.name == "Mexico")
         #expect(viewModel.officialName == "United Mexican States")
+        #expect(viewModel.region == "Americas")
+        #expect(viewModel.subregion == "North America")
         #expect(viewModel.fields == [
             Field(title: .capital, value: "Mexico City"),
-            Field(title: .region, value: "Americas"),
-            Field(title: .subregion, value: "North America"),
             Field(title: .population, value: "131,231,919"),
             Field(title: .language, value: "Spanish"),
         ])
@@ -52,6 +52,8 @@ struct CountryDetailViewModelTests {
         #expect(viewModel.name == "Atlantis")
         #expect(viewModel.flag == .missing)
         #expect(viewModel.officialName == nil)
+        #expect(viewModel.region == nil)
+        #expect(viewModel.subregion == nil)
         #expect(viewModel.fields.isEmpty)
     }
 
@@ -72,9 +74,9 @@ struct CountryDetailViewModelTests {
 
         let viewModel = makeViewModel(for: islands)
 
+        #expect(viewModel.region == "Americas")
+        #expect(viewModel.subregion == "North America")
         #expect(viewModel.fields == [
-            Field(title: .region, value: "Americas"),
-            Field(title: .subregion, value: "North America"),
             Field(title: .population, value: "300"),
             Field(title: .language, value: "English"),
         ])
@@ -89,6 +91,19 @@ struct CountryDetailViewModelTests {
         )
 
         #expect(viewModel.officialName == nil)
+    }
+
+    // MARK: - The region and the subregion
+
+    @Test("Shows the region and the subregion on their own, and not among the facts")
+    func showsTheRegionAndTheSubregionOnTheirOwn() {
+        let norway = Country(id: "norway", name: "Norway", region: "Europe", subregion: "Northern Europe")
+
+        let viewModel = makeViewModel(for: norway)
+
+        #expect(viewModel.region == "Europe")
+        #expect(viewModel.subregion == "Northern Europe")
+        #expect(viewModel.fields.isEmpty)
     }
 
     // MARK: - Capitals and languages

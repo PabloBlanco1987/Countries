@@ -7,9 +7,9 @@ import UIKit
 /// how each of them is written and what stands where its flag goes.
 ///
 /// A country only guarantees its name. The screen shows what the country has
-/// and leaves out the rest: a fact that is missing gets no line, instead of one
-/// that says "unknown" or "none". The app cannot tell those two apart, so it
-/// claims neither.
+/// and leaves out the rest: where a fact is missing it shows nothing, instead
+/// of "unknown" or "none". The app cannot tell those two apart, so it claims
+/// neither.
 ///
 /// The facts are those of the country the list already had. They do not change
 /// while the country is on screen, so they are worked out once, in `init`. The
@@ -21,7 +21,7 @@ import UIKit
 @MainActor
 @Observable
 final class CountryDetailViewModel {
-    /// A line of the screen: a fact about the country, already written out.
+    /// A fact about the country, already written out, under its title.
     struct Field: Equatable, Identifiable {
         /// What a field is about. The view turns it into words, so tests
         /// compare values and not wording.
@@ -31,8 +31,6 @@ final class CountryDetailViewModel {
         enum Title {
             case capital
             case capitals
-            case region
-            case subregion
             case population
             case language
             case languages
@@ -68,8 +66,20 @@ final class CountryDetailViewModel {
     /// The formal name, or `nil` when it adds nothing to ``name``.
     let officialName: String?
 
-    /// The facts the country has, in the order the screen shows them. It is
-    /// empty for a country that is nothing but its name.
+    /// The part of the world the country belongs to, such as "Europe", or
+    /// `nil` when it is not known.
+    ///
+    /// The region and the ``subregion`` say where the country is, and need no
+    /// title to say it. That is why they are not among ``fields``: the screen
+    /// shows them on their own, next to the names.
+    let region: String?
+
+    /// A finer division of ``region``, such as "Southern Europe", or `nil`
+    /// when it is not known.
+    let subregion: String?
+
+    /// The facts the country has that go under a title, in the order the
+    /// screen shows them. It is empty for a country that has none of them.
     let fields: [Field]
 
     /// What the screen shows where the flag goes. It starts as ``Flag/loading``
@@ -99,10 +109,11 @@ final class CountryDetailViewModel {
         // the same name twice would add nothing.
         officialName = country.officialName == country.name ? nil : country.officialName
 
+        region = country.region
+        subregion = country.subregion
+
         fields = [
             Field(listing: country.capitals, singular: .capital, plural: .capitals),
-            country.region.map { Field(title: .region, value: $0) },
-            country.subregion.map { Field(title: .subregion, value: $0) },
             // Zero is a population like any other: that of a territory where
             // nobody lives. Only a population that is not known is left out.
             country.population.map { Field(title: .population, value: $0.formatted(.number.locale(locale))) },

@@ -67,12 +67,12 @@ struct CountryDetailView: View {
             }
             .multilineTextAlignment(.center)
 
-            if !tags.isEmpty {
+            if viewModel.region != nil || viewModel.subregion != nil {
                 // Side by side when they fit, one below the other when they
                 // do not, as the long names of some subregions need.
                 ViewThatFits {
-                    HStack(spacing: 8) { tagViews }
-                    VStack(spacing: 8) { tagViews }
+                    HStack(spacing: 8) { tags }
+                    VStack(spacing: 8) { tags }
                 }
             }
         }
@@ -112,38 +112,34 @@ struct CountryDetailView: View {
 
     // MARK: - Tags
 
-    /// The fields that say where the country is. The header shows them as
-    /// tags under the name, and the grid leaves them out.
-    private var tags: [CountryDetailViewModel.Field] {
-        viewModel.fields.filter { Self.isTag($0) }
-    }
-
-    private static func isTag(_ field: CountryDetailViewModel.Field) -> Bool {
-        field.title == .region || field.title == .subregion
-    }
-
-    private var tagViews: some View {
-        ForEach(tags) { tag in
-            Text(tag.value)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.tint)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(.tint.opacity(0.12), in: .capsule)
+    /// Where the country is, as tags: its region and its subregion, the ones
+    /// it has.
+    @ViewBuilder
+    private var tags: some View {
+        if let region = viewModel.region {
+            tag(region)
         }
+
+        if let subregion = viewModel.subregion {
+            tag(subregion)
+        }
+    }
+
+    private func tag(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(.tint)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(.tint.opacity(0.12), in: .capsule)
     }
 
     // MARK: - Facts
 
-    /// The rest of the fields, in the order of the view model.
-    private var facts: [CountryDetailViewModel.Field] {
-        viewModel.fields.filter { !Self.isTag($0) }
-    }
-
-    /// The facts in cards, two to a row. When there is an odd number of them,
-    /// the last one takes the whole row.
+    /// The facts in cards, two to a row, in the order of the view model. When
+    /// there is an odd number of them, the last one takes the whole row.
     private var factGrid: some View {
-        let facts = facts
+        let facts = viewModel.fields
 
         return Grid(horizontalSpacing: 12, verticalSpacing: 12) {
             ForEach(Array(stride(from: 0, to: facts.count, by: 2)), id: \.self) { index in
@@ -183,10 +179,6 @@ struct CountryDetailView: View {
         switch field.title {
         case .capital, .capitals:
             "building.columns"
-        case .region:
-            "globe"
-        case .subregion:
-            "map"
         case .population:
             "person.3"
         case .language, .languages:
@@ -204,10 +196,6 @@ struct CountryDetailView: View {
             Text("Capital", bundle: .module)
         case .capitals:
             Text("Capitals", bundle: .module)
-        case .region:
-            Text("Region", bundle: .module)
-        case .subregion:
-            Text("Subregion", bundle: .module)
         case .population:
             Text("Population", bundle: .module)
         case .language:
