@@ -2,13 +2,11 @@ import Foundation
 
 /// Searches countries by name and returns them with the most relevant first.
 ///
-/// The repository only finds the countries. The order in which the user sees
-/// them, and that a search cancelled along the way delivers nothing, are rules
-/// of the app and live here, whatever the source of the data.
+/// The repository only finds the countries. The ordering, and that a cancelled
+/// search delivers nothing, are rules of the app and live here.
 ///
-/// The type is concrete on purpose. Callers use it directly and tests replace
-/// the repository behind it, so a protocol for the use case would add a second
-/// seam that nothing needs.
+/// Concrete on purpose: tests replace the repository, so a protocol for the use
+/// case would be a second seam nothing needs.
 public struct SearchCountriesUseCase: Sendable {
     private let repository: any CountryRepository
 
@@ -29,10 +27,8 @@ public struct SearchCountriesUseCase: Sendable {
     public func execute(_ query: SearchQuery) async throws -> [Country] {
         let countries = try await repository.countries(matching: query)
 
-        // A repository may return normally after the task was cancelled: it can
-        // ignore cancellation, and a cache hit has nothing to wait for. With
-        // this check, a search cancelled in the meantime throws instead of
-        // delivering results.
+        // A repository may return normally after cancellation (a cache hit
+        // never waits), so check before delivering results.
         try Task.checkCancellation()
 
         return Self.sort(countries, byRelevanceTo: query)

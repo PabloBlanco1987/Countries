@@ -4,20 +4,13 @@ import Observation
 /// The state of the search screen, and the one place that decides when a
 /// search runs and whether what it found still matters.
 ///
-/// What the screen shows always describes the text of the search field as it
-/// is now. The moment the text asks for a different search, the results of the
-/// one before leave the screen, and whatever that search ends in is never
-/// shown: not its results and not its error.
+/// What the screen shows always describes the current text. When the text asks
+/// for a different search, the previous results leave the screen and nothing
+/// the replaced search ends in is shown, neither results nor error.
 ///
-/// At most one task searches at any time. Starting a search cancels the one in
-/// progress, and the wait for the user to stop typing happens inside the task,
-/// so the next keystroke cancels the wait and the request the same way.
-///
-/// The view model lives on the main actor, where the views read it. The search
-/// itself runs off it, because the use case is not isolated to any actor.
-///
-/// Only the type and its initializer are public, which is all the app needs to
-/// create the screen. The rest is for the views of this module.
+/// At most one task searches at a time. Starting a search cancels the previous
+/// one, and the debounce wait lives inside the task, so a keystroke cancels the
+/// wait and the request alike.
 @MainActor
 @Observable
 public final class SearchViewModel {
@@ -27,8 +20,8 @@ public final class SearchViewModel {
         /// needs.
         case idle
 
-        /// The search for the current text is on its way. It is waiting either
-        /// for the user to stop typing or for its answer.
+        /// The search for the current text is waiting for the user to stop
+        /// typing, or for its answer.
         case loading
 
         /// The countries that match the current text, the most relevant first.
@@ -42,10 +35,8 @@ public final class SearchViewModel {
         case failed(CountrySearchError)
     }
 
-    /// How long the user has to stop typing for before the search runs: long
-    /// enough to finish a word, short enough not to feel like a delay. Without
-    /// it, every keystroke would make a request whose answer the next
-    /// keystroke throws away.
+    /// How long the user must stop typing before the search runs. Saves a
+    /// request per keystroke, and the free API plan has few.
     private static let debounce = Duration.milliseconds(350)
 
     /// What the screen shows. It always describes ``searchText`` as it is now.
@@ -58,37 +49,25 @@ public final class SearchViewModel {
         didSet { searchTextDidChange(from: oldValue) }
     }
 
-    /// The task of the search that ``state`` describes, whether it is still
-    /// running or has finished, or `nil` while there is nothing to search for.
-    ///
-    /// It is not observed, because no view reads it and `deinit` has to: an
-    /// observed property is isolated to the main actor, and `deinit` is not.
-    /// It is not private either, so that tests can wait for a search to
-    /// finish.
+    /// The task of the search that ``state`` describes, or `nil` while there is
+    /// nothing to search for. Not observed because `deinit` reads it, and not
+    /// private so that tests can wait for it.
     @ObservationIgnored private(set) var searchTask: Task<Void, Never>?
 
     private let searchCountries: SearchCountriesUseCase
     private let flagImageRepository: any FlagImageRepository
     private let clock: any Clock<Duration>
 
-    /// Creates the view model of the app, which measures the wait for the user
-    /// to stop typing with the clock of the system.
+    /// Creates the view model of the app, which debounces with the system clock.
     ///
-    /// - Parameters:
-    ///   - searchCountries: The search.
-    ///   - flagImageRepository: Where the detail of a country gets the image
-    ///     of its flag from. The search does not use it: it passes it on to
-    ///     each detail it opens.
+    /// - Parameter flagImageRepository: Not used by the search; it is passed on
+    ///   to each detail screen it opens.
     public convenience init(searchCountries: SearchCountriesUseCase, flagImageRepository: any FlagImageRepository) {
         self.init(searchCountries: searchCountries, flagImageRepository: flagImageRepository, clock: ContinuousClock())
     }
 
-    /// Creates a view model that waits on `clock`. Tests use it to pass a
-    /// clock that only moves when they say so, and never wait for real.
-    ///
-    /// The cache of the data layer takes a closure that tells the time,
-    /// because it only ever asks what time it is. The view model has to sleep,
-    /// and sleeping is what the `Clock` protocol is for.
+    /// Creates a view model that waits on `clock`. Tests pass a clock that only
+    /// moves when they say so.
     init(
         searchCountries: SearchCountriesUseCase,
         flagImageRepository: any FlagImageRepository,
@@ -99,8 +78,7 @@ public final class SearchViewModel {
         self.clock = clock
     }
 
-    /// The view model owns its task. When the screen goes away, a search that
-    /// nobody is waiting for is cancelled rather than left to finish.
+    /// A search nobody is waiting for is cancelled when the screen goes away.
     deinit {
         searchTask?.cancel()
     }
@@ -109,11 +87,8 @@ public final class SearchViewModel {
 // MARK: - Retrying
 
 extension SearchViewModel {
-    /// Whether searching again can fix the failure on screen. The screen only
-    /// offers to retry when it can.
-    ///
-    /// The switch has no `default`, so a new case of ``CountrySearchError``
-    /// does not compile until someone decides whether retrying helps.
+    /// Whether searching again can fix the failure on screen. The switch has no
+    /// `default`, so a new error case forces a decision here.
     var canRetry: Bool {
         guard case let .failed(error) = state else { return false }
 
@@ -121,17 +96,13 @@ extension SearchViewModel {
         case .noConnection, .tooManyRequests, .serviceUnavailable:
             return true
         case .unauthorized:
-            // The service rejected the key of the app, and it will reject it
-            // again however many times the user asks.
+            // The key is rejected, and will be again.
             return false
         }
     }
 
-    /// Repeats the search that failed. It starts at once: the user has asked
-    /// for it, so there is no typing to wait for.
+    /// Repeats the failed search at once, without debounce.
     func retry() {
-        // The failure on screen is that of the current text, so the search to
-        // repeat is the one this text makes.
         guard canRetry, let query = SearchQuery(searchText) else { return }
 
         startSearch(for: query, debounced: false)
@@ -142,11 +113,6 @@ extension SearchViewModel {
 
 extension SearchViewModel {
     /// The view model of the detail of `country`, one of the results.
-    ///
-    /// A detail is opened from the search, so the view model of the search is
-    /// the one that knows what a detail needs: the country, which the list
-    /// already has, and where the image of its flag comes from. Creating it
-    /// asks for nothing.
     func detailViewModel(for country: Country) -> CountryDetailViewModel {
         CountryDetailViewModel(country: country, flagImageRepository: flagImageRepository)
     }
@@ -158,38 +124,29 @@ private extension SearchViewModel {
     func searchTextDidChange(from oldText: String) {
         let query = SearchQuery(searchText)
 
-        // Text can change without changing the search: a space at the end,
-        // another capitalization. The search on screen or on its way stands,
-        // and nothing starts over.
+        // Same query (trailing space, other capitalization): nothing restarts.
         guard query != SearchQuery(oldText) else { return }
 
         if let query {
             startSearch(for: query, debounced: true)
         } else {
-            // The text is now too short to search for. The search that was on
-            // its way is cancelled, and nothing it brings later is shown.
+            // Too short to search: cancel whatever was on its way.
             searchTask?.cancel()
             searchTask = nil
             state = .idle
         }
     }
 
-    /// Starts the search for `query` in a task of its own, which takes the
-    /// place of the one before.
+    /// Starts the search for `query`, replacing the one in progress.
     ///
-    /// - Parameter debounced: Whether the search first waits for the user to
-    ///   stop typing.
+    /// - Parameter debounced: Whether to wait for the user to stop typing first.
     func startSearch(for query: SearchQuery, debounced: Bool) {
-        // A new search cancels the one in progress: its request, or its wait
-        // when it has not got that far.
         searchTask?.cancel()
 
-        // From this moment the results on screen belong to another search, so
-        // they leave now and not when the new ones arrive.
+        // The old results belong to another search: they leave now.
         state = .loading
 
-        // The task holds the view model weakly: the view model owns the task,
-        // and a search still running must not keep the screen alive.
+        // Weak self: the view model owns the task, not the other way round.
         searchTask = Task { [weak self, searchCountries, clock] in
             let outcome: State
             do {
@@ -202,16 +159,11 @@ private extension SearchViewModel {
                 outcome = .failed(error as? CountrySearchError ?? .serviceUnavailable)
             }
 
-            // A search that was replaced has nothing to show, however it
-            // ended. Cancelling asks it to stop, but cannot keep it from
-            // getting here. A repository can ignore the cancellation and fail
-            // later, and the use case passes that error on as it is. And a
-            // search can finish well and be replaced while its results travel
-            // back to the main actor.
-            //
-            // Results and errors both leave through this one check. It runs on
-            // the main actor, as `cancel()` does, so no search can be replaced
-            // between the check and the assignment.
+            // A replaced search shows nothing, however it ended: cancelling
+            // cannot stop a repository that ignores it, or a result already on
+            // its way back. Results and errors both pass this one check, which
+            // runs on the main actor like `cancel()`, so nothing can replace
+            // the search between the check and the assignment.
             guard !Task.isCancelled else { return }
             self?.state = outcome
         }

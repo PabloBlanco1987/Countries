@@ -5,15 +5,11 @@ import Testing
 
 /// A stand-in for the API, for the length of one test.
 ///
-/// It answers the requests of a real `URLSession` from inside the process,
-/// through a `URLProtocol`, so the tests exercise the network layer whole and
-/// nothing reaches the network.
+/// It answers the requests of a real `URLSession` through a `URLProtocol`, so
+/// the tests exercise the whole network layer without reaching the network.
 ///
-/// Swift Testing runs tests in parallel, and `URLSession` creates the protocol
-/// objects itself, so only the request can tell the requests of one test from
-/// those of another. Each server therefore has a host of its own: a request is
-/// answered by, and recorded for, the server of its host, and no test shares
-/// state with another.
+/// Tests run in parallel and only the request can tell them apart, so each
+/// server has a host of its own and no test shares state with another.
 final class StubServer: Sendable {
     /// How a server reacts to a request.
     enum Answer: Sendable {
@@ -23,8 +19,7 @@ final class StubServer: Sendable {
         /// A response that is not HTTP.
         case nonHTTP
 
-        /// No response: the request fails the way `URLSession` reports a
-        /// failure of the transport.
+        /// No response: the request fails with a transport error.
         case failure(URLError.Code)
 
         /// Nothing at all: the server leaves the request open.
@@ -36,25 +31,22 @@ final class StubServer: Sendable {
         /// The server received the request, which is now in flight.
         case requestStarted
 
-        /// The URL loading system gave the request up, because it finished or
-        /// because it was cancelled.
+        /// The request finished or was cancelled.
         case requestStopped
     }
 
     /// Where the server lives. It ends in the same path as the real API.
     let baseURL: URL
 
-    /// The events of the requests, in order. They are buffered, so a test can
-    /// await one without sleeping and without missing it.
+    /// The events of the requests, in order, buffered so a test can await one
+    /// without sleeping.
     let events: AsyncStream<Event>
 
     private let host: String
     private let route: Route
 
-    /// Creates a server that gives `answer` to every request.
-    ///
-    /// - Parameter baseURL: Where the server lives. By default, at a host that
-    ///   no other server has, under the top-level domain reserved for tests.
+    /// Creates a server that gives `answer` to every request, by default at a
+    /// unique host under the reserved `.test` domain.
     init(answering answer: Answer, at baseURL: URL? = nil) throws {
         let baseURL = try baseURL ?? #require(URL(string: "https://\(UUID().uuidString.lowercased()).test/countries/v5"))
         let host = try #require(baseURL.host())
@@ -98,11 +90,8 @@ extension StubServer {
     /// The key that the clients of the tests sign their requests with.
     static let apiKey = "rc_test_key"
 
-    /// A client assembled like the one of the app, except that its session
-    /// talks to this server instead of the network.
-    ///
-    /// - Parameter configuration: The behavior of the session, for the tests
-    ///   that need it to differ from the one of the app.
+    /// A client assembled like the app's, with its session pointing at this
+    /// server.
     func makeClient(
         decoder: JSONDecoder = JSONDecoder(),
         configuration: URLSessionConfiguration = SessionManager.defaultConfiguration

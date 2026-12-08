@@ -1,21 +1,13 @@
 /// A cache in memory whose entries are valid for a fixed time after they are
 /// stored, and count as absent from then on.
 ///
-/// It is an actor because a cache is shared, mutable state: requests read and
-/// write it from whichever task they run in, and the compiler checks that they
-/// take turns.
+/// It is an actor because it is shared mutable state.
 ///
-/// Time is measured with `ContinuousClock` and not with the date of the device.
-/// The date jumps, forwards or backwards, whenever the user or the network sets
-/// it, and an entry would expire too early or outlive its time. A continuous
-/// clock only moves forwards, and it does not stop while the device sleeps,
-/// which `SuspendingClock` does: an entry stored before the phone spent an hour
-/// locked has expired when the user comes back to the app.
+/// Time comes from `ContinuousClock`, not the device date, which can jump, and
+/// not `SuspendingClock`, which stops while the device sleeps.
 ///
-/// The cache does only what the app needs. It has no size limit and evicts
-/// nothing: it lives for one run of the app and holds one small entry for each
-/// different key. An expired entry stays in memory until its key is stored
-/// again, which is what a caller that finds it expired does next.
+/// Deliberately minimal: no size limit and no eviction. An expired entry stays
+/// until its key is stored again, which is what a caller does next.
 actor TTLCache<Key: Hashable & Sendable, Value: Sendable> {
     private struct Entry {
         let value: Value
@@ -27,13 +19,8 @@ actor TTLCache<Key: Hashable & Sendable, Value: Sendable> {
     private let now: @Sendable () -> ContinuousClock.Instant
 
     /// - Parameters:
-    ///   - timeToLive: How long an entry is valid for, counted from the moment
-    ///     it is stored.
-    ///   - now: The current instant. By default it is read from the clock of
-    ///     the system; tests pass a clock that only moves when they say so, and
-    ///     check expiration without waiting. A closure is enough because the
-    ///     cache only ever asks what time it is: the `Clock` protocol would
-    ///     also require a clock of the tests to know how to sleep.
+    ///   - timeToLive: How long an entry is valid, counted from when it is stored.
+    ///   - now: The current instant. Tests pass a clock they control.
     init(
         timeToLive: Duration = .seconds(5 * 60),
         now: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }

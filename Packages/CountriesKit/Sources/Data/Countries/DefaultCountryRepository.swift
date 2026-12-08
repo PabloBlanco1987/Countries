@@ -3,28 +3,15 @@ import CountriesDomain
 /// The ``CountryRepository`` of the app. It searches the REST Countries API
 /// and remembers each answer for a few minutes.
 ///
-/// A search looks in the cache first, and an entry that is still valid answers
-/// it without touching the network. Otherwise the search goes to the API, and
-/// its answer replaces whatever the cache held for that query.
+/// A valid cache entry answers a search without touching the network;
+/// otherwise the API is asked and its answer replaces the entry.
 ///
-/// The cache holds countries as the domain models them, not as the API sends
-/// them. An entry is then exactly what a search returns, and an answer is
-/// mapped once, when it arrives, instead of every time it is used. The key is
-/// the query, which is normalized: " Spain " and "spain" share an entry.
+/// The cache holds domain models, mapped once on arrival, and is keyed by the
+/// normalized query (" Spain " and "spain" share an entry). Empty results are
+/// remembered; errors and cancellations are not, so the next search retries.
 ///
-/// Only answers are remembered. A search without matches is one of them:
-/// asking again would spend a request to learn the same. An error or a
-/// cancellation is the lack of an answer, and remembering it would keep the
-/// next search from trying again.
-///
-/// Two searches for the same query that overlap both go to the network. The
-/// app never runs two searches at once, because a new one cancels the one
-/// before, and making them share a request would mean deciding what happens to
-/// one when the other is cancelled.
-///
-/// It is a class because it stands for something shared, the cache, which the
-/// app creates once with the repository. It is `Sendable` because nothing in it
-/// changes after `init`: the entries are protected by the cache, an actor.
+/// Overlapping searches for the same query are not coalesced: the app never
+/// runs two at once, since a new search cancels the previous one.
 public final class DefaultCountryRepository: CountryRepository {
     private let networkClient: any NetworkClient
     private let cache: TTLCache<SearchQuery, [Country]>
@@ -48,9 +35,7 @@ public final class DefaultCountryRepository: CountryRepository {
 
         let countries = try await fetchCountries(matching: query)
 
-        // Nothing checks here whether the search was cancelled in the meantime.
-        // An answer that has arrived is valid for its query whoever stopped
-        // waiting for it, and it has already cost a request.
+        // Stored even if cancelled meanwhile: it has cost a request and is valid.
         await cache.store(countries, for: query)
         return countries
     }
@@ -61,8 +46,7 @@ public final class DefaultCountryRepository: CountryRepository {
         do {
             return try await networkClient.send(.countries(matching: query)).countries
         } catch let error as NetworkError {
-            // `CancellationError` is not caught: a cancelled search is not a
-            // failed one, and it has to reach the caller as it is.
+            // `CancellationError` is not caught: it must reach the caller.
             throw CountrySearchError(error)
         }
     }

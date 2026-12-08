@@ -1,16 +1,10 @@
 import Foundation
 import os
 
-/// A clock for the tests of the view model, which stands still until a test
-/// moves it.
-///
-/// A task that sleeps on it stays asleep until a test moves the clock up to
-/// the instant the task asked to wake up at, or until the task is cancelled,
-/// as on a real clock. A test therefore decides when the debounce of the view
-/// model ends, to the millisecond and without waiting.
-///
-/// The view model sleeps in a task of its own while the test moves the clock
-/// from another, hence the lock.
+/// A clock that stands still until a test moves it. A task sleeping on it wakes
+/// when the clock reaches its deadline or the task is cancelled, so a test
+/// decides exactly when the debounce ends. The lock is there because the view
+/// model and the test use it from different tasks.
 final class ManualClock: Clock {
     typealias Instant = ContinuousClock.Instant
 
@@ -44,9 +38,8 @@ final class ManualClock: Clock {
     func sleep(until deadline: Instant, tolerance: Duration?) async throws {
         let id = UUID()
 
-        // The cancellation of a task can arrive before the task is asleep or
-        // after it. The handler and the task take the lock in the order they
-        // come, and whichever comes second finds what the first left there.
+        // Cancellation can arrive before or after the task is asleep; whichever
+        // comes second finds what the first left under the lock.
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
                 let ending: Result<Void, any Error>? = state.withLock { state in
@@ -65,15 +58,13 @@ final class ManualClock: Clock {
                     return nil
                 }
 
-                // A sleep that ends before it starts: it was cancelled already,
-                // or the instant it asked for has passed.
+                // Cancelled already, or the deadline has passed.
                 if let ending {
                     continuation.resume(with: ending)
                 }
             }
         } onCancel: {
-            // The handler runs as part of `cancel()`. When the call returns,
-            // the task is no longer asleep on the clock.
+            // Runs as part of `cancel()`: afterwards the task is not asleep.
             let sleeper = state.withLock { state in
                 let sleeper = state.sleepers.removeValue(forKey: id)
                 if sleeper == nil {
@@ -87,14 +78,9 @@ final class ManualClock: Clock {
 
     /// Moves the clock forwards, and wakes up the tasks whose time has come.
     ///
-    /// It first waits for a task to be asleep on the clock. A test changes the
-    /// text and then moves the clock, but the task of the view model only
-    /// falls asleep once it gets to run: without the wait, time would pass
-    /// before there was anybody to wake up.
-    ///
-    /// - Throws: `CancellationError` when the test is cancelled while it
-    ///   waits. That is how a test that runs out of time ends, instead of
-    ///   waiting for ever for a task that never falls asleep.
+    /// It first waits for a task to be asleep: the view model's task only
+    /// sleeps once it runs, and time must not pass before then. Throws
+    /// `CancellationError` if the test is cancelled (timed out) while waiting.
     func advance(by duration: Duration) async throws {
         try await waitUntilATaskIsAsleep()
 
@@ -122,8 +108,7 @@ final class ManualClock: Clock {
         }
         guard !isATaskAsleep else { return }
 
-        // The stream ends when a task falls asleep, or when the test is
-        // cancelled.
+        // Ends when a task falls asleep, or the test is cancelled.
         for await _ in news {}
         try Task.checkCancellation()
     }

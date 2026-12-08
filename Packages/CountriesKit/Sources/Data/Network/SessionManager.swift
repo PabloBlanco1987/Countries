@@ -44,15 +44,12 @@ extension SessionManager {
         // Ephemeral: the session writes nothing about its requests to disk.
         let configuration = URLSessionConfiguration.ephemeral
 
-        // The only caches of the app are the ones of its repositories, which
-        // decide when an entry expires. An HTTP cache underneath would answer
-        // requests a repository believes it is sending to the network.
+        // No HTTP cache: the repositories' caches are the only ones, so an
+        // expiry never hides behind a second cache.
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
 
-        // Searching is interactive, so a request fails early rather than leave
-        // the user waiting: at once when the device is offline, after 15
-        // seconds without receiving data and after 30 seconds in total.
+        // Interactive search: fail early rather than keep the user waiting.
         configuration.waitsForConnectivity = false
         configuration.timeoutIntervalForRequest = 15
         configuration.timeoutIntervalForResource = 30
@@ -81,11 +78,8 @@ extension SessionManager {
     /// Requests `url` as it is and returns the answer of the server,
     /// successful or not: its body and its HTTP response.
     ///
-    /// This is how the app downloads a file that an answer of the API points
-    /// to, such as the image of a flag, which lives on a server of its own.
-    /// The request travels through the same session as every other, but it
-    /// does not carry the key of the app: the key identifies the app to the
-    /// API, and nobody else gets to see it.
+    /// Used for files the API points to, such as flags, which live on another
+    /// server. It shares the session but does not carry the API key.
     ///
     /// - Throws: The same errors as ``data(for:)``.
     func data(from url: URL) async throws -> (Data, HTTPURLResponse) {
@@ -95,9 +89,7 @@ extension SessionManager {
     /// Sends `request` through the session and returns whatever the server
     /// answered.
     private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        // `URLSession` does not refuse a task that is already cancelled: it
-        // starts loading the request and cancels it right away. Checking first
-        // guarantees that nothing is sent for work nobody is waiting for.
+        // `URLSession` would start a request of an already cancelled task.
         try Task.checkCancellation()
 
         let data: Data
@@ -105,9 +97,7 @@ extension SessionManager {
         do {
             (data, response) = try await session.data(for: request)
         } catch let error as URLError where error.code == .cancelled {
-            // `URLSession` reports a cancelled task with an error of its own.
-            // Translating it lets the layers above recognize a cancellation the
-            // way Swift concurrency reports it, and not mistake it for a failure.
+            // Report it as Swift concurrency does, not as a failure.
             throw CancellationError()
         } catch let error as URLError {
             throw NetworkError.transport(error.code)
@@ -130,9 +120,7 @@ extension SessionManager {
         if !endpoint.queryItems.isEmpty {
             components.queryItems = endpoint.queryItems
 
-            // `URLComponents` leaves "+" untouched, because a URL allows it in a
-            // query. The API, like an HTML form, reads it as a space, so a "+"
-            // that belongs to the text has to travel encoded.
+            // The API reads "+" as a space, so a literal one must be encoded.
             components.percentEncodedQuery = components.percentEncodedQuery?
                 .replacingOccurrences(of: "+", with: "%2B")
         }
@@ -144,8 +132,7 @@ extension SessionManager {
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        // The key travels in a header and never in the URL: URLs end up in logs,
-        // caches and proxies, and headers do not.
+        // In a header, never in the URL, which ends up in logs and proxies.
         request.setValue("Bearer \(apiKey.rawValue)", forHTTPHeaderField: "Authorization")
         return request
     }

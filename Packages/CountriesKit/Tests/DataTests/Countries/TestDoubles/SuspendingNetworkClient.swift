@@ -5,10 +5,9 @@ import Testing
 /// A hand-written double of `NetworkClient` whose request stays in flight until
 /// the test lets it finish.
 ///
-/// It lets a test cancel a request at a known point, while it is in flight,
-/// without sleeping or guessing how long anything takes. Both sides wait on
-/// continuations, and the actor orders them: a call from the test runs only
-/// once the request has let go of the actor, that is, once it is suspended.
+/// It lets a test cancel a request at a known point without sleeping: the
+/// actor orders both sides, so a call from the test runs only once the request
+/// is suspended.
 actor SuspendingNetworkClient: NetworkClient {
     private let answer: any Sendable
     private let honorsCancellation: Bool
@@ -16,12 +15,10 @@ actor SuspendingNetworkClient: NetworkClient {
     private var flightObserver: CheckedContinuation<Void, Never>?
 
     /// - Parameters:
-    ///   - answer: What the request to the API gets when the test lets it
-    ///     finish.
-    ///   - honorsCancellation: Whether a request whose task was cancelled while
-    ///     in flight throws `CancellationError`, as the client of the app does,
-    ///     or gets its answer regardless, as when the answer and the
-    ///     cancellation cross on the way.
+    ///   - answer: What the request gets when the test lets it finish.
+    ///   - honorsCancellation: Whether a cancelled request throws
+    ///     `CancellationError`, as the app's client does, or still gets its
+    ///     answer, as when both cross on the way.
     init(answering answer: CountryListDTO, honorsCancellation: Bool) {
         self.answer = answer
         self.honorsCancellation = honorsCancellation
@@ -58,9 +55,8 @@ actor SuspendingNetworkClient: NetworkClient {
         requestInFlight = nil
     }
 
-    /// Suspends the request until the test lets it finish, and then ends it
-    /// the way a cancelled request ends, if it was cancelled and the client
-    /// honors it.
+    /// Suspends the request until the test lets it finish, then throws if it
+    /// was cancelled and cancellation is honored.
     private func stayInFlight() async throws {
         // The continuation does not react to cancellation: only the test resumes it.
         await withCheckedContinuation { continuation in

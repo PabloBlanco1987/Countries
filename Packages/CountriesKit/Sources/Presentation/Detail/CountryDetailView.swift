@@ -1,22 +1,11 @@
 import SwiftUI
 
-/// The detail screen: the country the user selected, with what is known about
-/// it.
-///
-/// The view decides nothing. Which facts there are, how each one is written
-/// and what stands for the flag comes from the view model; the view lays them
-/// out, gives each title its words and its symbol, and shows the region and
-/// the subregion as tags under the name.
-///
-/// The facts are those of the country the list already had, so they are on
-/// screen from the first moment. Only the image of the flag has to be waited
-/// for, and the screen is complete without it.
+/// The detail screen of the selected country. The view only lays out what the
+/// view model decides; the facts are on screen at once and only the flag image
+/// is waited for.
 struct CountryDetailView: View {
-    /// The view keeps the first view model it is given, as state of its own.
-    ///
-    /// SwiftUI is free to create this view again, and the search screen would
-    /// give it a new view model each time. Without the state, the image that
-    /// had been loaded would go with the view model that held it.
+    /// Kept as `@State` so that a re-created view does not lose the loaded flag
+    /// along with a new view model.
     @State private var viewModel: CountryDetailViewModel
 
     init(viewModel: CountryDetailViewModel) {
@@ -38,12 +27,9 @@ struct CountryDetailView: View {
             .padding()
         }
         .background(Color(.systemGroupedBackground))
-        // The name is in the header, where a long one has room to wrap. The
-        // bar keeps no title, and no space for a large one.
+        // The name is in the header, where a long one can wrap.
         .navigationBarTitleDisplayMode(.inline)
-        // The image is asked for when the screen appears. The task belongs to
-        // the view: leaving the screen cancels it, and with it a download
-        // that nobody is waiting for.
+        // Leaving the screen cancels the download.
         .task {
             await viewModel.loadFlagImage()
         }

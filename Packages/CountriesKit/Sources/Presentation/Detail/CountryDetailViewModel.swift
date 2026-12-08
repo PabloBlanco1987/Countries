@@ -3,31 +3,19 @@ import Foundation
 import Observation
 import UIKit
 
-/// What the detail screen says about a country: which facts there are to show,
-/// how each of them is written and what stands where its flag goes.
+/// What the detail screen says about a country: which facts to show, how each
+/// is written and what stands where the flag goes.
 ///
-/// A country only guarantees its name. The screen shows what the country has
-/// and leaves out the rest: where a fact is missing it shows nothing, instead
-/// of "unknown" or "none". The app cannot tell those two apart, so it claims
-/// neither.
-///
-/// The facts are those of the country the list already had. They do not change
-/// while the country is on screen, so they are worked out once, in `init`. The
-/// image of the flag is the one thing that arrives later, and therefore the
-/// only state there is to observe.
-///
-/// The rules live here, and not in the view, so that tests can check them
-/// without drawing anything.
+/// Only the name is guaranteed, so a missing fact is left out rather than shown
+/// as "unknown". Facts are computed once in `init`; the flag image is the only
+/// observed state. The rules live here, not in the view, so tests need no UI.
 @MainActor
 @Observable
 final class CountryDetailViewModel {
     /// A fact about the country, already written out, under its title.
     struct Field: Equatable, Identifiable {
-        /// What a field is about. The view turns it into words, so tests
-        /// compare values and not wording.
-        ///
-        /// The singular and the plural are different titles. Which of them a
-        /// field takes depends on the country, and so it is decided here.
+        /// What a field is about. The view turns it into words. Singular and
+        /// plural are different titles, chosen here.
         enum Title {
             case capital
             case capitals
@@ -51,9 +39,7 @@ final class CountryDetailViewModel {
         /// The image of the flag.
         case image(UIImage)
 
-        /// The flag as an emoji. It takes the place of an image that cannot
-        /// be shown: a country brings its emoji with it, so there is nothing
-        /// to wait for and nothing that can fail.
+        /// The flag as an emoji, in place of an image that cannot be shown.
         case emoji(String)
 
         /// Nothing: the country has no flag the app can show.
@@ -66,12 +52,8 @@ final class CountryDetailViewModel {
     /// The formal name, or `nil` when it adds nothing to ``name``.
     let officialName: String?
 
-    /// The part of the world the country belongs to, such as "Europe", or
-    /// `nil` when it is not known.
-    ///
-    /// The region and the ``subregion`` say where the country is, and need no
-    /// title to say it. That is why they are not among ``fields``: the screen
-    /// shows them on their own, next to the names.
+    /// The part of the world, such as "Europe", or `nil`. Not among ``fields``:
+    /// the screen shows region and ``subregion`` next to the names.
     let region: String?
 
     /// A finer division of ``region``, such as "Southern Europe", or `nil`
@@ -82,9 +64,8 @@ final class CountryDetailViewModel {
     /// screen shows them. It is empty for a country that has none of them.
     let fields: [Field]
 
-    /// What the screen shows where the flag goes. It starts as ``Flag/loading``
-    /// when the country has an image, and stays so until ``loadFlagImage()``
-    /// finds out whether it can be shown.
+    /// What the screen shows where the flag goes: ``Flag/loading`` until
+    /// ``loadFlagImage()`` finds out whether the image can be shown.
     private(set) var flag: Flag
 
     /// What stands for the flag when its image cannot be shown.
@@ -93,20 +74,12 @@ final class CountryDetailViewModel {
     private let flagImageURL: URL?
     private let flagImageRepository: any FlagImageRepository
 
-    /// - Parameters:
-    ///   - country: The country to show.
-    ///   - flagImageRepository: Where the image of the flag comes from.
-    ///   - locale: The conventions numbers are written with. By default, those
-    ///     of the device. The app is only in English, but how a number is
-    ///     grouped depends on the region of the user and not on the language:
-    ///     where the comma is the decimal separator, as in Spain, "87,146"
-    ///     reads as eighty-seven and a fraction. Tests pass a fixed locale, so
-    ///     that they do not depend on the device they run on.
+    /// - Parameter locale: How numbers are written; the device's by default.
+    ///   Tests pass a fixed one.
     init(country: Country, flagImageRepository: any FlagImageRepository, locale: Locale = .current) {
         name = country.name
 
-        // Many countries are formally called what everybody calls them. Saying
-        // the same name twice would add nothing.
+        // Don't repeat the name when it is also the official one.
         officialName = country.officialName == country.name ? nil : country.officialName
 
         region = country.region
@@ -114,8 +87,7 @@ final class CountryDetailViewModel {
 
         fields = [
             Field(listing: country.capitals, singular: .capital, plural: .capitals),
-            // Zero is a population like any other: that of a territory where
-            // nobody lives. Only a population that is not known is left out.
+            // Zero is a valid population; only an unknown one is left out.
             country.population.map { Field(title: .population, value: $0.formatted(.number.locale(locale))) },
             Field(listing: country.languages, singular: .language, plural: .languages),
         ].compactMap { $0 }
@@ -125,17 +97,13 @@ final class CountryDetailViewModel {
         self.flagImageRepository = flagImageRepository
         flagImageURL = country.flagImageURL
 
-        // Creating the view model asks for nothing. A country without an image
-        // shows from the start what it will end up showing.
+        // No image to wait for: show the final flag from the start.
         flag = country.flagImageURL == nil ? flagWithoutImage : .loading
     }
 
-    /// Gets the image of the flag, unless the country has none or the screen
-    /// already knows what to show. The screen calls it when it appears.
-    ///
-    /// The repository answers with a file. Turning it into an image happens
-    /// here, because what counts as one is a matter of what the screen can
-    /// draw: a file that is not an image is one more way of not having it.
+    /// Gets the flag image, unless there is none or it is already resolved.
+    /// Called when the screen appears. A file that is not an image counts as
+    /// having none.
     func loadFlagImage() async {
         guard flag == .loading, let flagImageURL else { return }
 
@@ -143,9 +111,7 @@ final class CountryDetailViewModel {
             let file = try await flagImageRepository.flagImage(at: flagImageURL)
             flag = UIImage(data: file).map(Flag.image) ?? flagWithoutImage
         } catch is CancellationError {
-            // The screen went away while the image was on its way. Nothing
-            // has failed, so the flag stays as it is: a screen that came back
-            // would ask again.
+            // Not a failure: stay `.loading` so a returning screen asks again.
         } catch {
             flag = flagWithoutImage
         }

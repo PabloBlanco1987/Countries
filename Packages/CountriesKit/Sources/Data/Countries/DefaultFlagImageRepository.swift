@@ -2,31 +2,9 @@ import CountriesDomain
 import Foundation
 
 /// The ``FlagImageRepository`` of the app. It downloads the image of a flag
-/// and remembers it for a few minutes, the way ``DefaultCountryRepository``
-/// remembers the answer to a search.
-///
-/// A request for an image looks in the cache first, and an entry that is still
-/// valid answers it without touching the network. Otherwise the image is
-/// downloaded, and it replaces whatever the cache held for its address.
-///
-/// The key is the address of the image, and an entry is the file as it
-/// arrived, which for a flag is a few tens of kilobytes at most. There are
-/// never more entries than flags the user has looked at.
-///
-/// An image expires like a search does, although a flag hardly ever changes.
-/// The app has one rule for everything it remembers, rather than one for each
-/// kind of request.
-///
-/// Only images are remembered. An error or a cancellation is the lack of one,
-/// and remembering it would keep the next request from trying again.
-///
-/// The download goes through the network client of the app, like every other
-/// request. The session behind it keeps no cache of its own, so this is the
-/// only place an image is remembered in.
-///
-/// It is a class for the same reasons as ``DefaultCountryRepository``: it
-/// stands for something shared, the cache, which the app creates once with the
-/// repository, and nothing in it changes after `init`.
+/// and remembers it for a few minutes, like ``DefaultCountryRepository`` does
+/// with searches: a valid entry answers without the network, an expired one is
+/// downloaded again. The key is the image URL; errors are not remembered.
 public final class DefaultFlagImageRepository: FlagImageRepository {
     private let networkClient: any NetworkClient
     private let cache: TTLCache<URL, Data>
@@ -50,9 +28,7 @@ public final class DefaultFlagImageRepository: FlagImageRepository {
 
         let image = try await downloadImage(at: url)
 
-        // As with a search, nothing checks here whether the request was
-        // cancelled in the meantime. An image that has arrived is the image of
-        // its address, whoever stopped waiting for it.
+        // Stored even if cancelled meanwhile: it has arrived and is still valid.
         await cache.store(image, for: url)
         return image
     }
@@ -63,9 +39,7 @@ public final class DefaultFlagImageRepository: FlagImageRepository {
         do {
             return try await networkClient.data(from: url)
         } catch is NetworkError {
-            // Every failure means the same here: there is no image to show.
-            // `CancellationError` is not caught, so that a cancelled request
-            // reaches the caller as what it is.
+            // Every failure means no image. `CancellationError` passes through.
             throw FlagImageError.unavailable
         }
     }
