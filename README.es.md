@@ -14,7 +14,7 @@ Una app de iOS con dos pantallas en SwiftUI: un campo de búsqueda que lista los
 2. `cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig` y pon la clave tras el signo igual, sin comillas.
 3. Abre `Countries.xcodeproj` y ejecuta el esquema `Countries` en un simulador de iPhone.
 
-Sin clave la app arranca pero muestra la pantalla "Missing API Key". Sin dependencias de terceros. Compilada con Xcode 27.2 (y 26.6); la versión mínima es iOS 17, que no pude probar en simulador.
+Sin clave la app arranca pero muestra la pantalla "Missing API Key". Sin dependencias de terceros. Compilada con Xcode 27.2 (y 26.6). La versión mínima es iOS 18.6, la más antigua en la que he pasado los tests.
 
 ## Tests
 

@@ -14,7 +14,7 @@ An iOS app with two SwiftUI screens: a search field that lists the countries who
 2. `cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig` and put the key after the equals sign, without quotes.
 3. Open `Countries.xcodeproj` and run the `Countries` scheme on an iPhone simulator.
 
-Without a key the app starts but shows a "Missing API Key" screen. No third-party dependencies. Built with Xcode 27.2 (also Xcode 26.6); the deployment target is iOS 17, which I could not test on a simulator.
+Without a key the app starts but shows a "Missing API Key" screen. No third-party dependencies. Built with Xcode 27.2 (also Xcode 26.6). The deployment target is iOS 18.6, the oldest version I ran the tests on.
 
 ## Tests
 

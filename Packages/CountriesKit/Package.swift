@@ -17,7 +17,8 @@ let package = Package(
     name: "CountriesKit",
     // The language the texts of the app are written in.
     defaultLocalization: "en",
-    platforms: [.iOS(.v17)],
+    // The oldest iOS the tests have been run on.
+    platforms: [.iOS("18.6")],
     products: [
         .library(
             name: "CountriesKit",
