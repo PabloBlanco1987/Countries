@@ -1,32 +1,33 @@
-//
-//  CountriesApp.swift
-//  Countries
-//
-//  Created by Pablo Blanco on 04/12/2026.
-//
-
+import CountriesPresentation
 import SwiftUI
-import SwiftData
 
 @main
 struct CountriesApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
+    /// What the app shows, decided once, when it starts.
+    ///
+    /// It is state of the app, and not something `body` creates, so that
+    /// SwiftUI keeps it however many times it evaluates `body`. The view model
+    /// of the search lives as long as the app does, and so do a search in
+    /// progress and the results on screen.
+    @State private var rootScreen = CompositionRoot.makeRootScreen(
+        configuration: Result { () throws(AppConfiguration.LoadingError) in
+            try AppConfiguration.load() },
+        launchArguments: ProcessInfo.processInfo.arguments
+    )
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            switch rootScreen {
+            case let .search(viewModel):
+                // The stack belongs to the app. The search screen declares
+                // where its countries lead to, and knows nothing about what it
+                // is shown in.
+                NavigationStack {
+                    SearchView(viewModel: viewModel)
+                }
+            case .missingAPIKey:
+                MissingAPIKeyView()
+            }
         }
-        .modelContainer(sharedModelContainer)
     }
 }

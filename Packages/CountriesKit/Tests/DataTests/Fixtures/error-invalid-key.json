@@ -1,0 +1,8 @@
+{
+  "errors": [
+    {
+      "message": "No matching authorization key found.",
+      "code": "general.auth_key_not_found"
+    }
+  ]
+}

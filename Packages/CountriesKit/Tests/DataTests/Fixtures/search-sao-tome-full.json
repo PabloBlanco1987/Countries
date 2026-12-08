@@ -1,0 +1,393 @@
+{
+  "data": {
+    "objects": [
+      {
+        "names": {
+          "alternates": [
+            "Sao Tome and Principe",
+            "Sao Tome & Principe",
+            "República Democrática de São Tomé e Príncipe",
+            "STP",
+            "Sao Tome"
+          ],
+          "common": "São Tomé and Príncipe",
+          "native": {
+            "por": {
+              "common": "São Tomé e Príncipe",
+              "official": "República Democrática do São Tomé e Príncipe"
+            }
+          },
+          "official": "Democratic Republic of São Tomé and Príncipe",
+          "translations": {
+            "ara": {
+              "common": "ساو تومي وبرينسيب",
+              "official": "جمهورية ساو تومي وبرينسيب الديمقراطية"
+            },
+            "bre": {
+              "common": "São Tomé ha Príncipe",
+              "official": "Republik Demokratel São Tomé ha Príncipe"
+            },
+            "ces": {
+              "common": "Svatý Tomáš a Princův ostrov",
+              "official": "Demokratická republika Svatý Tomáš a Princův ostrov"
+            },
+            "cym": {
+              "common": "São Tomé and Príncipe",
+              "official": "Democratic Republic of São Tomé and Príncipe"
+            },
+            "deu": {
+              "common": "São Tomé und Príncipe",
+              "official": "Demokratische Republik São Tomé und Príncipe"
+            },
+            "est": {
+              "common": "São Tomé ja Príncipe",
+              "official": "São Tomé ja Príncipe Demokraatlik Vabariik"
+            },
+            "fas": {
+              "common": "سائوتومه و پرنسیپ",
+              "official": "جمهوری دموکراتیک سائوتومه و پرنسیپ"
+            },
+            "fin": {
+              "common": "São Téme ja Príncipe",
+              "official": "São Tomé ja Príncipen demokraattinen tasavalta"
+            },
+            "fra": {
+              "common": "São Tomé et Príncipe",
+              "official": "République démocratique de São Tomé et Príncipe"
+            },
+            "hrv": {
+              "common": "Sveti Toma i Princip",
+              "official": "Demokratska Republika São Tome i Principe"
+            },
+            "hun": {
+              "common": "São Tomé és Príncipe",
+              "official": "São Tomé és Príncipe Demokratikus Köztársaság"
+            },
+            "ind": {
+              "common": "Sao Tome dan Principe",
+              "official": "Republik Demokratik Sao Tome dan Principe"
+            },
+            "ita": {
+              "common": "São Tomé e Príncipe",
+              "official": "Repubblica democratica di São Tomé e Príncipe"
+            },
+            "jpn": {
+              "common": "サントメ・プリンシペ",
+              "official": "サントメ·プリンシペ民主共和国"
+            },
+            "kor": {
+              "common": "상투메 프린시페",
+              "official": "상투메 프린시페 민주 공화국"
+            },
+            "nld": {
+              "common": "Sao Tomé en Principe",
+              "official": "Democratische Republiek Sao Tomé en Principe"
+            },
+            "pol": {
+              "common": "Wyspy Świętego Tomasza i Książęca",
+              "official": "Demokratyczna Republika Wysp Świętego Tomasza i Książęcej"
+            },
+            "por": {
+              "common": "São Tomé e Príncipe",
+              "official": "República Democrática de São Tomé e Príncipe"
+            },
+            "rus": {
+              "common": "Сан-Томе и Принсипи",
+              "official": "Демократическая Республика Сан-Томе и Принсипи"
+            },
+            "slk": {
+              "common": "Svätý Tomáš a Princov ostrov",
+              "official": "Demokratická republika Svätého Tomáša A princovho ostrova"
+            },
+            "spa": {
+              "common": "Santo Tomé y Príncipe",
+              "official": "República Democrática de Santo Tomé y Príncipe"
+            },
+            "srp": {
+              "common": "Сао Томе и Принсипе",
+              "official": "Демократска Република Сао Томе и Принсипе"
+            },
+            "swe": {
+              "common": "São Tomé och Príncipe",
+              "official": "Demokratiska republiken São Tomé och Príncipe"
+            },
+            "tur": {
+              "common": "São Tomé ve Príncipe",
+              "official": "São Tomé ve Príncipe Demokratik Cumhuriyeti"
+            },
+            "urd": {
+              "common": "ساؤ ٹومے و پرنسپے",
+              "official": "جمہوریہ ساؤ ٹومے و پرنسپے"
+            },
+            "zho": {
+              "common": "圣多美和普林西比",
+              "official": "圣多美和普林西比民主共和国"
+            }
+          }
+        },
+        "codes": {
+          "alpha_2": "ST",
+          "alpha_3": "STP",
+          "ccn3": "678",
+          "cioc": "STP",
+          "fifa": "STP",
+          "fips": "TP",
+          "gec": "TP"
+        },
+        "capitals": [
+          {
+            "attributes": {
+              "administrative": false,
+              "constitutional": false,
+              "executive": false,
+              "judicial": false,
+              "legislative": false,
+              "primary": true
+            },
+            "coordinates": {
+              "lat": 0.34,
+              "lng": 6.73
+            },
+            "name": "São Tomé"
+          }
+        ],
+        "flag": {
+          "colors": {
+            "dominant": "#f6d000",
+            "palette": [
+              {
+                "hex": "#f6d000",
+                "proportion": 0.3008849557522124
+              },
+              {
+                "hex": "#009541",
+                "proportion": 0.5221238938053098
+              },
+              {
+                "hex": "#ea342c",
+                "proportion": 0.1278608483368935
+              },
+              {
+                "hex": "#010000",
+                "proportion": 0.02837961550198352
+              },
+              {
+                "hex": "#7aaa00",
+                "proportion": 0.01464754348489472
+              },
+              {
+                "hex": "#645226",
+                "proportion": 0.00183094293561184
+              },
+              {
+                "hex": "#514300",
+                "proportion": 0.0024412572474824534
+              },
+              {
+                "hex": "#6d5b00",
+                "proportion": 0.00183094293561184
+              }
+            ],
+            "prominent": "#009541",
+            "swatches": {
+              "dark_muted": "#514300",
+              "dark_vibrant": null,
+              "light_muted": null,
+              "light_vibrant": "#f6d000",
+              "muted": "#645226",
+              "vibrant": "#009541"
+            }
+          },
+          "description": "The flag of São Tomé and Príncipe is composed of three horizontal bands of green, yellow and green, with the yellow band twice the height of the other two bands and bearing two five-pointed black stars. A red equilateral triangle which spans about one-fourth the width of the field is superimposed on the hoist side with its base on the hoist end of the field.",
+          "emoji": "🇸🇹",
+          "html_entity": "&#127480;&#127481;",
+          "unicode": "U+1F1F8 U+1F1F9",
+          "url_png": "https://flags.restcountries.com/v5/w640/st.png",
+          "url_svg": "https://flags.restcountries.com/v5/svg/st.svg"
+        },
+        "region": "Africa",
+        "subregion": "Middle Africa",
+        "area": {
+          "kilometers": 964,
+          "miles": 372.2
+        },
+        "assets": [],
+        "borders": [],
+        "calling_codes": [
+          "239"
+        ],
+        "cars": {
+          "driving_side": "right",
+          "signs": [
+            "STP"
+          ]
+        },
+        "classification": {
+          "dependency": false,
+          "dependency_type": "",
+          "disputed": false,
+          "iso_status": "official",
+          "sovereign": true,
+          "un_member": true,
+          "un_observer": false
+        },
+        "continents": [
+          "Africa"
+        ],
+        "coordinates": {
+          "lat": 1,
+          "lng": 7
+        },
+        "currencies": [
+          {
+            "code": "STN",
+            "name": "São Tomé and Príncipe dobra",
+            "symbol": "Db"
+          }
+        ],
+        "date": {
+          "academic_year_start": {
+            "day": 1,
+            "month": 9
+          },
+          "fiscal_year_start": {
+            "corporate": {
+              "basis": "convention",
+              "day": 1,
+              "month": 1
+            },
+            "government": {
+              "day": 1,
+              "month": 1
+            },
+            "personal": {
+              "day": 1,
+              "month": 1
+            }
+          },
+          "start_of_week": "monday"
+        },
+        "demonyms": {
+          "eng": {
+            "f": "Sao Tomean",
+            "m": "Sao Tomean"
+          },
+          "fra": {
+            "f": "Santoméenne",
+            "m": "Santoméen"
+          }
+        },
+        "descriptions": {
+          "long": "São Tomé and Príncipe is among the smallest African states by both area and population, with São Tomé as its capital and Portuguese as its official language. The dobra is pegged to the euro, and cocoa, fishing and tourism lead its export earnings.",
+          "short": "São Tomé and Príncipe is a two-island republic in the Gulf of Guinea, off the coast of Gabon."
+        },
+        "economy": {
+          "gini_coefficient": {
+            "2000": 32.1,
+            "2010": 30.8,
+            "2017": 40.7
+          }
+        },
+        "government_type": "Unitary semi-presidential republic",
+        "landlocked": false,
+        "languages": [
+          {
+            "bcp47": "pt",
+            "iso639_1": "pt",
+            "iso639_2b": "por",
+            "iso639_2t": "por",
+            "iso639_3": "por",
+            "name": "Portuguese",
+            "native_name": "português"
+          }
+        ],
+        "leaders": [
+          {
+            "message": "data.leaders is only available on paid plans. Go to https://restcountries.com/plans to make updates to your account.",
+            "sample": "https://files-03.restcountries.com/countries.00/sample.leaders.json"
+          }
+        ],
+        "links": {
+          "google_maps": "https://goo.gl/maps/9EUppm13RtPX9oF46",
+          "official": "https://www.presidencia.st",
+          "open_street_maps": "https://www.openstreetmap.org/relation/535880",
+          "wikipedia": "https://en.wikipedia.org/wiki/S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe"
+        },
+        "memberships": {
+          "african_union": true,
+          "arab_league": false,
+          "asean": false,
+          "brics": false,
+          "commonwealth": false,
+          "eu": false,
+          "eurozone": false,
+          "g20": false,
+          "g7": false,
+          "nato": false,
+          "oecd": false,
+          "opec": false,
+          "schengen": false,
+          "un": true
+        },
+        "number_format": {
+          "decimal_separator": ",",
+          "thousands_separator": "."
+        },
+        "parent": {
+          "alpha_2": "",
+          "alpha_3": ""
+        },
+        "population": 220372,
+        "postal_code": {
+          "format": "",
+          "regex": ""
+        },
+        "timezones": [
+          "UTC"
+        ],
+        "tlds": [
+          ".st"
+        ],
+        "units": {
+          "measurement_system": "metric",
+          "temperature_scale": "Celsius"
+        },
+        "uuid": "b9695c9f-12fb-449d-ba0e-2314ac02dd1b",
+        "_match": [
+          {
+            "path": "names.alternates[2]",
+            "value": "República Democrática de São Tomé e Príncipe"
+          },
+          {
+            "path": "names.common",
+            "value": "São Tomé and Príncipe"
+          },
+          {
+            "path": "names.native.por.common",
+            "value": "São Tomé e Príncipe"
+          },
+          {
+            "path": "names.native.por.official",
+            "value": "República Democrática do São Tomé e Príncipe"
+          },
+          {
+            "path": "names.official",
+            "value": "Democratic Republic of São Tomé and Príncipe"
+          }
+        ],
+        "_meta": {
+          "lastUpdatedTimestamp": 1789897103
+        }
+      }
+    ],
+    "meta": {
+      "total": 1,
+      "count": 1,
+      "limit": 1,
+      "offset": 0,
+      "more": false,
+      "request_id": "7ce03980-7c9e-43cb-bdd8-7a63dcbd8202",
+      "duration": 2
+    }
+  }
+}

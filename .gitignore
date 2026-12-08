@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcresult
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Secrets: the API key never lives in the repository.
+# See Config/Secrets.example.xcconfig.
+Config/Secrets.xcconfig

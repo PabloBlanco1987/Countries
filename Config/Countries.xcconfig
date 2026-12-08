@@ -1,0 +1,14 @@
+// Build settings of the Countries app target, shared by Debug and Release.
+//
+// The REST Countries API key is not stored in the repository. It comes from
+// Secrets.xcconfig, which is git-ignored. To set it up:
+//
+//     cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
+//
+// and paste your key there. Info.plist exposes the value to the app as
+// RESTCountriesAPIKey. Without a key the value stays empty and the app reports
+// a configuration error instead of calling the API.
+
+REST_COUNTRIES_API_KEY =
+
+#include? "Secrets.xcconfig"

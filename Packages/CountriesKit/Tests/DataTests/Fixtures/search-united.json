@@ -1,0 +1,305 @@
+{
+  "data": {
+    "objects": [
+      {
+        "names": {
+          "common": "Mexico",
+          "official": "United Mexican States"
+        },
+        "capitals": [
+          {
+            "name": "Mexico City"
+          }
+        ],
+        "flag": {
+          "emoji": "🇲🇽",
+          "url_png": "https://flags.restcountries.com/v5/w640/mx.png"
+        },
+        "region": "Americas",
+        "subregion": "North America",
+        "languages": [
+          {
+            "name": "Spanish"
+          }
+        ],
+        "population": 131231919,
+        "uuid": "7adb8004-c9bb-4cea-8e31-3f9f322b7177",
+        "_match": [
+          {
+            "path": "names.official",
+            "value": "United Mexican States"
+          }
+        ],
+        "_meta": {
+          "lastUpdatedTimestamp": 1789897338
+        }
+      },
+      {
+        "names": {
+          "common": "Tanzania",
+          "official": "United Republic of Tanzania"
+        },
+        "capitals": [
+          {
+            "name": "Dodoma"
+          }
+        ],
+        "flag": {
+          "emoji": "🇹🇿",
+          "url_png": "https://flags.restcountries.com/v5/w640/tz.png"
+        },
+        "region": "Africa",
+        "subregion": "Eastern Africa",
+        "languages": [
+          {
+            "name": "English"
+          },
+          {
+            "name": "Swahili"
+          }
+        ],
+        "population": 70038850,
+        "uuid": "54dfaa56-3bfa-4982-9bc9-06e96272d3d9",
+        "_match": [
+          {
+            "path": "names.alternates[0]",
+            "value": "Tanzania, United Republic of"
+          },
+          {
+            "path": "names.native.eng.official",
+            "value": "United Republic of Tanzania"
+          },
+          {
+            "path": "names.official",
+            "value": "United Republic of Tanzania"
+          }
+        ],
+        "_meta": {
+          "lastUpdatedTimestamp": 1788976264
+        }
+      },
+      {
+        "names": {
+          "common": "United Arab Emirates",
+          "official": "United Arab Emirates"
+        },
+        "capitals": [
+          {
+            "name": "Abu Dhabi"
+          }
+        ],
+        "flag": {
+          "emoji": "🇦🇪",
+          "url_png": "https://flags.restcountries.com/v5/w640/ae.png"
+        },
+        "region": "Asia",
+        "subregion": "Western Asia",
+        "languages": [
+          {
+            "name": "Arabic"
+          }
+        ],
+        "population": 11027129,
+        "uuid": "8005108b-5dba-49c6-b4a5-3c774d8c40d4",
+        "_match": [
+          {
+            "path": "names.common",
+            "value": "United Arab Emirates"
+          },
+          {
+            "path": "names.official",
+            "value": "United Arab Emirates"
+          }
+        ],
+        "_meta": {
+          "lastUpdatedTimestamp": 1791376300
+        }
+      },
+      {
+        "names": {
+          "common": "United Kingdom",
+          "official": "United Kingdom of Great Britain and Northern Ireland"
+        },
+        "capitals": [
+          {
+            "name": "London"
+          }
+        ],
+        "flag": {
+          "emoji": "🇬🇧",
+          "url_png": "https://flags.restcountries.com/v5/w640/gb.png"
+        },
+        "region": "Europe",
+        "subregion": "Northern Europe",
+        "languages": [
+          {
+            "name": "English"
+          }
+        ],
+        "population": 66912637,
+        "uuid": "04f856df-5827-486d-a5a9-9788eb95bd44",
+        "_match": [
+          {
+            "path": "names.common",
+            "value": "United Kingdom"
+          },
+          {
+            "path": "names.native.eng.common",
+            "value": "United Kingdom"
+          },
+          {
+            "path": "names.native.eng.official",
+            "value": "United Kingdom of Great Britain and Northern Ireland"
+          },
+          {
+            "path": "names.official",
+            "value": "United Kingdom of Great Britain and Northern Ireland"
+          }
+        ],
+        "_meta": {
+          "lastUpdatedTimestamp": 1788557521
+        }
+      },
+      {
+        "names": {
+          "common": "United States",
+          "official": "United States of America"
+        },
+        "capitals": [
+          {
+            "name": "Washington, D.C."
+          }
+        ],
+        "flag": {
+          "emoji": "🇺🇸",
+          "url_png": "https://flags.restcountries.com/v5/w640/us.png"
+        },
+        "region": "Americas",
+        "subregion": "North America",
+        "languages": [
+          {
+            "name": "English"
+          }
+        ],
+        "population": 341784857,
+        "uuid": "467fe370-98e1-4de6-acef-4daa4db4b765",
+        "_match": [
+          {
+            "path": "names.common",
+            "value": "United States"
+          },
+          {
+            "path": "names.native.eng.common",
+            "value": "United States"
+          },
+          {
+            "path": "names.native.eng.official",
+            "value": "United States of America"
+          },
+          {
+            "path": "names.official",
+            "value": "United States of America"
+          }
+        ],
+        "_meta": {
+          "lastUpdatedTimestamp": 1794510775
+        }
+      },
+      {
+        "names": {
+          "common": "United States Minor Outlying Islands",
+          "official": "United States Minor Outlying Islands"
+        },
+        "capitals": [],
+        "flag": {
+          "emoji": "🇺🇲",
+          "url_png": "https://flags.restcountries.com/v5/w640/um.png"
+        },
+        "region": "Americas",
+        "subregion": "North America",
+        "languages": [
+          {
+            "name": "English"
+          }
+        ],
+        "population": 300,
+        "uuid": "b8aacbde-62fb-4b1d-90c7-d45733f0ddae",
+        "_match": [
+          {
+            "path": "names.common",
+            "value": "United States Minor Outlying Islands"
+          },
+          {
+            "path": "names.native.eng.common",
+            "value": "United States Minor Outlying Islands"
+          },
+          {
+            "path": "names.native.eng.official",
+            "value": "United States Minor Outlying Islands"
+          },
+          {
+            "path": "names.official",
+            "value": "United States Minor Outlying Islands"
+          }
+        ],
+        "_meta": {
+          "lastUpdatedTimestamp": 1788724019
+        }
+      },
+      {
+        "names": {
+          "common": "United States Virgin Islands",
+          "official": "Virgin Islands of the United States"
+        },
+        "capitals": [
+          {
+            "name": "Charlotte Amalie"
+          }
+        ],
+        "flag": {
+          "emoji": "🇻🇮",
+          "url_png": "https://flags.restcountries.com/v5/w640/vi.png"
+        },
+        "region": "Americas",
+        "subregion": "Caribbean",
+        "languages": [
+          {
+            "name": "English"
+          }
+        ],
+        "population": 87146,
+        "uuid": "b411b064-78f2-4821-b0d9-c557502699a9",
+        "_match": [
+          {
+            "path": "names.common",
+            "value": "United States Virgin Islands"
+          },
+          {
+            "path": "names.native.eng.common",
+            "value": "United States Virgin Islands"
+          },
+          {
+            "path": "names.native.eng.official",
+            "value": "Virgin Islands of the United States"
+          },
+          {
+            "path": "names.official",
+            "value": "Virgin Islands of the United States"
+          }
+        ],
+        "_meta": {
+          "lastUpdatedTimestamp": 1788724019
+        }
+      }
+    ],
+    "meta": {
+      "total": 7,
+      "count": 7,
+      "limit": 100,
+      "offset": 0,
+      "more": false,
+      "request_id": "2de354ed-a471-4e2f-8fc0-37de428aad3b",
+      "duration": 60
+    }
+  }
+}
