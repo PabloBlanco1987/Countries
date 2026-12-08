@@ -29,7 +29,7 @@ struct CountryDetailView: View {
                 header
 
                 if viewModel.fields.isEmpty {
-                    Text("No more details are available for this country.", bundle: .module)
+                    Text("detail_noDetailsMessage", bundle: .module)
                         .foregroundStyle(.secondary)
                 } else {
                     factGrid
@@ -193,15 +193,15 @@ struct CountryDetailView: View {
     private func title(of field: CountryDetailViewModel.Field) -> Text {
         switch field.title {
         case .capital:
-            Text("Capital", bundle: .module)
+            Text("detail_capitalTitle", bundle: .module)
         case .capitals:
-            Text("Capitals", bundle: .module)
+            Text("detail_capitalsTitle", bundle: .module)
         case .population:
-            Text("Population", bundle: .module)
+            Text("detail_populationTitle", bundle: .module)
         case .language:
-            Text("Language", bundle: .module)
+            Text("detail_languageTitle", bundle: .module)
         case .languages:
-            Text("Languages", bundle: .module)
+            Text("detail_languagesTitle", bundle: .module)
         }
     }
 }

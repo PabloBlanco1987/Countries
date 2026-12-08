@@ -31,7 +31,7 @@ public struct SearchView: View {
             // The background of a grouped list, behind every state, so the
             // screen keeps its color when the results come and go.
             .background(Color(.systemGroupedBackground))
-            .navigationTitle(Text("Countries", bundle: .module))
+            .navigationTitle(Text("search_title", bundle: .module))
             // The field stays at the top, under the title, and is always on
             // display. Without a placement, iOS 26 and later put it at the
             // bottom of the screen.
@@ -51,13 +51,14 @@ public struct SearchView: View {
         case .idle:
             ContentUnavailableView {
                 Label {
-                    Text("Search for a Country", bundle: .module)
+                    Text("search_idleTitle", bundle: .module)
                 } icon: {
                     Image(systemName: "globe")
                 }
             } description: {
-                Text("Type at least \(SearchQuery.minimumLength) characters of its name.", bundle: .module)
+                Text("search_idleDescription \(SearchQuery.minimumLength)", bundle: .module)
             }
+            .placedNearTop()
         case .loading:
             ProgressView()
         case let .loaded(countries):
@@ -71,6 +72,7 @@ public struct SearchView: View {
             // The view of the system for a search without results. It names
             // the text that found nothing by itself.
             ContentUnavailableView.search
+                .placedNearTop()
         case let .failed(error):
             SearchFailureView(error: error, retry: viewModel.canRetry ? viewModel.retry : nil)
         }

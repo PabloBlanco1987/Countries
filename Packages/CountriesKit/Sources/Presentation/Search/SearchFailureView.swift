@@ -24,26 +24,26 @@ struct SearchFailureView: View {
         case .noConnection:
             failure(
                 symbol: "wifi.slash",
-                title: Text("No Connection", bundle: .module),
-                description: Text("Check your internet connection and try again.", bundle: .module)
+                title: Text("search_noConnectionTitle", bundle: .module),
+                description: Text("search_noConnectionDescription", bundle: .module)
             )
         case .tooManyRequests:
             failure(
                 symbol: "hourglass",
-                title: Text("Too Many Searches", bundle: .module),
-                description: Text("The service is receiving more searches than it accepts. Wait a few seconds and try again.", bundle: .module)
+                title: Text("search_tooManyRequestsTitle", bundle: .module),
+                description: Text("search_tooManyRequestsDescription", bundle: .module)
             )
         case .unauthorized:
             failure(
                 symbol: "key.slash",
-                title: Text("API Key Not Accepted", bundle: .module),
-                description: Text("The service rejected the API key of the app. Searching again will not help: the key has to be replaced.", bundle: .module)
+                title: Text("search_unauthorizedTitle", bundle: .module),
+                description: Text("search_unauthorizedDescription", bundle: .module)
             )
         case .serviceUnavailable:
             failure(
                 symbol: "exclamationmark.triangle",
-                title: Text("Service Unavailable", bundle: .module),
-                description: Text("The service is not answering as expected. Try again in a moment.", bundle: .module)
+                title: Text("search_serviceUnavailableTitle", bundle: .module),
+                description: Text("search_serviceUnavailableDescription", bundle: .module)
             )
         }
     }
@@ -59,6 +59,7 @@ struct SearchFailureView: View {
         } description: {
             description
         }
+        .placedNearTop()
 
         if let retry {
             // The button sits at the bottom of the screen, and not below the
@@ -67,7 +68,7 @@ struct SearchFailureView: View {
             // the thumb.
             message.safeAreaInset(edge: .bottom) {
                 Button(action: retry) {
-                    Text("Try Again", bundle: .module)
+                    Text("search_tryAgainButton", bundle: .module)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)

@@ -1,59 +1,185 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "API Key Not Accepted" : {
-
+    "detail_capitalTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capital"
+          }
+        }
+      }
     },
-    "Capital" : {
-
+    "detail_capitalsTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitals"
+          }
+        }
+      }
     },
-    "Capitals" : {
-
+    "detail_languageTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
     },
-    "Check your internet connection and try again." : {
-
+    "detail_languagesTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Languages"
+          }
+        }
+      }
     },
-    "Countries" : {
-
+    "detail_noDetailsMessage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No more details are available for this country."
+          }
+        }
+      }
     },
-    "Language" : {
-
+    "detail_populationTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Population"
+          }
+        }
+      }
     },
-    "Languages" : {
-
+    "search_idleDescription %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type at least %lld characters of its name."
+          }
+        }
+      }
     },
-    "No Connection" : {
-
+    "search_idleTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a Country"
+          }
+        }
+      }
     },
-    "No more details are available for this country." : {
-
+    "search_noConnectionDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your internet connection and try again."
+          }
+        }
+      }
     },
-    "Population" : {
-
+    "search_noConnectionTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Connection"
+          }
+        }
+      }
     },
-    "Search for a Country" : {
-
+    "search_serviceUnavailableDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service is not answering as expected. Try again in a moment."
+          }
+        }
+      }
     },
-    "Service Unavailable" : {
-
+    "search_serviceUnavailableTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service Unavailable"
+          }
+        }
+      }
     },
-    "The service is not answering as expected. Try again in a moment." : {
-
+    "search_title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Countries"
+          }
+        }
+      }
     },
-    "The service is receiving more searches than it accepts. Wait a few seconds and try again." : {
-
+    "search_tooManyRequestsDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service is receiving more searches than it accepts. Wait a few seconds and try again."
+          }
+        }
+      }
     },
-    "The service rejected the API key of the app. Searching again will not help: the key has to be replaced." : {
-
+    "search_tooManyRequestsTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too Many Searches"
+          }
+        }
+      }
     },
-    "Too Many Searches" : {
-
+    "search_tryAgainButton" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
     },
-    "Try Again" : {
-
+    "search_unauthorizedDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service rejected the API key of the app. Searching again will not help: the key has to be replaced."
+          }
+        }
+      }
     },
-    "Type at least %lld characters of its name." : {
-
+    "search_unauthorizedTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API Key Not Accepted"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
