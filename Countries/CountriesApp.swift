@@ -10,7 +10,8 @@ struct CountriesApp: App {
     /// of the search lives as long as the app does, and so do a search in
     /// progress and the results on screen.
     @State private var rootScreen = CompositionRoot.makeRootScreen(
-        configuration: Result { () throws(AppConfiguration.LoadingError) in try AppConfiguration.load() },
+        configuration: Result { () throws(AppConfiguration.LoadingError) in
+            try AppConfiguration.load() },
         launchArguments: ProcessInfo.processInfo.arguments
     )
 

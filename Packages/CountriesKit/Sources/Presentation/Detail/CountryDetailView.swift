@@ -77,7 +77,7 @@ struct CountryDetailView: View {
         case let .image(image):
             // Flags come in many proportions, so the image keeps its own and
             // only its height is fixed.
-            Image(uiImage: image)
+            Image(image, scale: 1, label: Text(viewModel.name))
                 .resizable()
                 .scaledToFit()
                 .clipShape(.rect(cornerRadius: 6))

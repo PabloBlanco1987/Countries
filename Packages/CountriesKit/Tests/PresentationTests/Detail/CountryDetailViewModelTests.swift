@@ -178,7 +178,8 @@ struct CountryDetailViewModelTests {
         await viewModel.loadFlagImage()
 
         let image = try #require(viewModel.flag.image, "The flag is not an image: \(viewModel.flag)")
-        #expect(image.size == CGSize(width: 3, height: 2))
+        #expect(image.width == 3)
+        #expect(image.height == 2)
         let requestedURLs = await repository.requestedURLs
         #expect(requestedURLs == [Self.mexicanFlagURL])
     }
@@ -303,7 +304,7 @@ extension CountryDetailViewModelTests {
 
 private extension CountryDetailViewModel.Flag {
     /// The image, when the flag is one.
-    var image: UIImage? {
+    var image: CGImage? {
         if case let .image(image) = self { image } else { nil }
     }
 }

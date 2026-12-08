@@ -1,7 +1,7 @@
 import CountriesDomain
 import Foundation
+import ImageIO
 import Observation
-import UIKit
 
 /// What the detail screen says about a country: which facts to show, how each
 /// is written and what stands where the flag goes.
@@ -36,8 +36,9 @@ final class CountryDetailViewModel {
         /// The image of the flag is on its way.
         case loading
 
-        /// The image of the flag.
-        case image(UIImage)
+        /// The image of the flag. SwiftUI draws a `CGImage` directly, so the
+        /// flag never goes through a `UIImage`.
+        case image(CGImage)
 
         /// The flag as an emoji, in place of an image that cannot be shown.
         case emoji(String)
@@ -109,12 +110,20 @@ final class CountryDetailViewModel {
 
         do {
             let file = try await flagImageRepository.flagImage(at: flagImageURL)
-            flag = UIImage(data: file).map(Flag.image) ?? flagWithoutImage
+            flag = Self.decodedImage(from: file).map(Flag.image) ?? flagWithoutImage
         } catch is CancellationError {
             // Not a failure: stay `.loading` so a returning screen asks again.
         } catch {
             flag = flagWithoutImage
         }
+    }
+}
+
+private extension CountryDetailViewModel {
+    /// The image that `file` holds, or `nil` when it is not an image.
+    static func decodedImage(from file: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(file as CFData, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }
 }
 
